@@ -24,6 +24,20 @@ Status: Approved with the spec (D-009). Written 29 December 2026.
 | Errors reveal internals | One error format, no internal detail | Same | Low |
 | A poisoned package | Few packages, exact versions with a lock file | Scans on every change, parts list per release | New, unknown flaws |
 
+## Where the current defences are
+
+| Defence | Where | Checked |
+| --- | --- | --- |
+| Reachable from this computer only | `application.properties`, `server.address` | By hand |
+| Input rules | `LayoutDtos.java`, `ParkingDtos.java` | Tests |
+| No raw input in queries | Repositories use named values only | By reading |
+| Names shown as text; only our own scripts run | Angular templates; policy in `frontend/src/index.html` | By reading |
+| Other websites refused | No cross-site headers; JSON only (415 otherwise) | By hand |
+| Plates kept out of logs | `application.properties`, `logging.level.org.hibernate.orm.jdbc.error` | Tests |
+| Lists limited to 500 rows | `PageResponse.java` | By hand |
+
+The policy in `index.html` allows inline styles and `ws:` for Angular's development server. Tighten both when it is hosted.
+
 ## What to say about security in production
 
 In order: (1) OAuth 2.0 sign-in through the company's identity provider, with short-lived tokens; (2) roles for attendant and manager, and a separate narrow scope for each connected system; (3) HTTPS and an API gateway if the company already runs one; (4) rate limits; (5) an audit trail; (6) encrypted PostgreSQL with backups and a restore drill; (7) scans on every change and an outside penetration test.

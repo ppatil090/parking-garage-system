@@ -1,0 +1,140 @@
+<h1>Garage</h1>
+
+@switch (state()) {
+  @case ('loading') {
+    <p role="status">Loading the garage.</p>
+  }
+  @case ('failed') {
+    <p class="message bad" role="alert">{{ loadError() }}</p>
+    <p><button type="button" (click)="retry()">Try again</button></p>
+  }
+  @default {
+    @if (spots().length === 0) {
+      <p>
+        There are no spots yet. <a routerLink="/setup">Add a floor, a bay and spots</a> to begin.
+      </p>
+    } @else {
+      <div class="layout">
+        <section aria-label="Spots">
+          <div class="bar">
+            <p class="counts">
+              <strong>{{ available().length }}</strong> available,
+              <strong>{{ occupiedCount() }}</strong> occupied
+            </p>
+            <label class="filter"
+              >Floor
+              <select name="floor" [ngModel]="floorId()" (ngModelChange)="floorId.set($event)">
+                <option [ngValue]="null">All floors</option>
+                @for (floor of floors(); track floor.id) {
+                  <option [ngValue]="floor.id">{{ floor.name }}</option>
+                }
+              </select>
+            </label>
+            <label class="filter">
+              <input type="checkbox" name="availableOnly" [(ngModel)]="availableOnly" />
+              Available only
+            </label>
+          </div>
+
+          @for (floor of shownFloors(); track floor.id) {
+            <section class="floor">
+              <h2>{{ floor.name }}</h2>
+              @for (bay of floor.bays; track bay.id) {
+                <h3>{{ bay.name }}</h3>
+                <ul>
+                  @for (spot of bay.spots; track spot.id) {
+                    <li>
+                      <button
+                        type="button"
+                        class="stall"
+                        [attr.aria-pressed]="spot.id === selectedId()"
+                        (click)="select(spot)"
+                      >
+                        <span class="number">{{ spot.number }}</span>
+                        <span class="state">{{ spot.status }}</span>
+                        @if (carIn(spot); as car) {
+                          <span class="car">{{ car.licensePlate }}</span>
+                        }
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            </section>
+          } @empty {
+            <p>No spots match. Choose another floor or clear "Available only".</p>
+          }
+        </section>
+
+        <aside aria-label="Check-in and check-out">
+          <div class="messages">
+            <p class="message good" role="status">{{ done() }}</p>
+            <p class="message bad" role="alert">{{ problem() }}</p>
+          </div>
+
+          <form (ngSubmit)="checkIn()">
+            <h2>Check in</h2>
+            <label for="plate-in">Licence plate</label>
+            <input
+              id="plate-in"
+              name="plateIn"
+              class="plate"
+              autocomplete="off"
+              required
+              [(ngModel)]="plateIn"
+            />
+            <label for="spot">Spot</label>
+            <select
+              id="spot"
+              name="spot"
+              [ngModel]="checkInSpotId()"
+              (ngModelChange)="selectedId.set($event)"
+            >
+              <option [ngValue]="null">Choose an available spot</option>
+              @for (spot of available(); track spot.id) {
+                <option [ngValue]="spot.id">{{ label(spot) }}</option>
+              }
+            </select>
+            <button class="main" [disabled]="busy()">Check in</button>
+          </form>
+
+          <form (ngSubmit)="checkOut()">
+            <h2>Check out</h2>
+            <label for="plate-out">Licence plate</label>
+            <input
+              id="plate-out"
+              name="plateOut"
+              class="plate"
+              autocomplete="off"
+              required
+              [(ngModel)]="plateOut"
+            />
+            <button class="main" [disabled]="busy()">Check out</button>
+          </form>
+
+          @if (selected(); as spot) {
+            <section class="chosen">
+              <h2>{{ label(spot) }}</h2>
+              @if (carIn(spot); as car) {
+                <p>
+                  Occupied by {{ car.licensePlate }} since
+                  {{ car.checkedInAt | date: 'd MMM, HH:mm' }}. Check the car out to free the spot.
+                </p>
+              } @else if (spot.status === 'occupied') {
+                <p>Marked occupied by hand. No car is on record.</p>
+                <button type="button" [disabled]="busy()" (click)="mark(spot, 'available')">
+                  Mark available
+                </button>
+              } @else {
+                <p>Available. If it is blocked or in use without a record, mark it occupied.</p>
+                <button type="button" [disabled]="busy()" (click)="mark(spot, 'occupied')">
+                  Mark occupied
+                </button>
+              }
+            </section>
+          }
+        </aside>
+      </div>
+    }
+  }
+}

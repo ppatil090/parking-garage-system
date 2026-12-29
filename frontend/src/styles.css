@@ -1,0 +1,110 @@
+/* Colours and type come from a parking garage: concrete, asphalt, road paint and signs. */
+:root {
+  --concrete: #e8e7e3;
+  --concrete-dark: #c4c3bd;
+  --asphalt: #33383e;
+  --ink: #1f2429;
+  --ink-soft: #50565d;
+  --paint: #f8f7f3;
+  --sign: #0a4d8c;
+  --marking: #f2c230;
+  --stop: #a3231c;
+  --go: #1d6239;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  /* DIN is the lettering of road signs. */
+  --sign-font: 'DIN Alternate', 'Bahnschrift', 'Roboto Condensed', 'Arial Narrow', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--concrete);
+  color: var(--ink);
+  font:
+    1rem/1.5 system-ui,
+    'Segoe UI',
+    sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--sign-font);
+  line-height: 1.2;
+}
+h1 {
+  font-size: 2rem;
+}
+h2 {
+  font-size: 1.375rem;
+}
+h3 {
+  font-size: 1.0625rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--sign);
+  outline-offset: 2px;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+}
+
+input:not([type='checkbox']),
+select {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--ink-soft);
+  border-radius: 0;
+  background: var(--paint);
+  color: var(--ink);
+  font: inherit;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--sign);
+  background: transparent;
+  color: var(--sign);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.main {
+  background: var(--sign);
+  color: var(--paint);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.plate {
+  text-transform: uppercase;
+}
+
+.message {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  background: var(--paint);
+  border: 1px solid currentColor;
+}
+.message:empty {
+  display: none;
+}
+.good {
+  color: var(--go);
+}
+.bad {
+  color: var(--stop);
+}
+.soft {
+  color: var(--ink-soft);
+}
