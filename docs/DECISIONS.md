@@ -184,21 +184,21 @@ Replaces: "The garage colours and sign lettering stay" in D-024, for the colours
 Where: `frontend/src/styles.css`, `frontend/src/ant.less`, `docs/DESIGN_SYSTEM.md`
 
 ### D-027: Only our own host names are answered
-2026-12-29, Proposed. Decided by: waiting for the architect
+2026-12-29, Accepted with the approval of 0.6.0. Decided by: architect, on Claude's proposal
 Why: another website can point its own name at this computer (DNS rebinding). The browser then treats our answers as that website's own, which got past "other websites refused" while login is off
 How: `app.allowed-hosts` lists the names: localhost, 127.0.0.1 and [::1]. Any other name gets 400
 What would change this: hosting. The real name must then be added, or nobody can reach the API
 Where: `security/SecurityConfig.java`, `application.properties`
 
 ### D-028: Input is taken literally, and unexpected errors are logged without their message
-2026-12-29, Proposed. Decided by: waiting for the architect
+2026-12-29, Accepted with the approval of 0.6.0. Decided by: architect, on Claude's proposal
 Why: guessing turned spot 4.9 into spot 4, and -1 into "switch login on". An error message can repeat what was typed, and that is how a plate reached the log
 How: JSON only, with the right kind of value, and at most 1 MB. Invisible characters are refused in names, except the joiners that Hindi, Persian and similar spellings need. Emoji that carry an invisible mark are refused too. Only a to z become capitals in a plate. The log says which error it was and where in the code, never its message
 Risk: the log helps a little less when looking for a fault
 Where: `common/WebConfig.java`, `common/ApiExceptionHandler.java`, `layout/LayoutDtos.java`, `parking/LicensePlate.java`
 
 ### D-029: At most eight passwords are checked at the same time
-2026-12-29, Proposed. Decided by: waiting for the architect
+2026-12-29, Accepted with the approval of 0.6.0. Decided by: architect, on Claude's proposal
 Why: each check needs about 16 MB on purpose, to make guessing expensive. Fifty at once used up a server with 512 MB
 How: the ninth waits up to 2 seconds, then gets 503 and can try again
 Where: `security/SessionController.java`

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.0, waiting for approval
+## 0.6.0, 29 December 2026
 
 Load, attack and penetration tests, and fixes for what they found.
 
