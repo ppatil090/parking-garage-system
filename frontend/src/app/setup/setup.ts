@@ -7,7 +7,10 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { NzButtonModule } from 'ng-zorro-antd/button';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
 import { Bay, Floor, GarageApi, Spot, messageOf } from '../shared/garage-api';
+import { LoadProblem, Loading } from '../shared/page-parts';
 import { Toasts } from '../shared/toasts';
 import { NameForm } from './name-form';
 
@@ -31,9 +34,8 @@ type Panel =
 /** For an admin while login is on. Choose something on the plan, then change it in the panel beside it. */
 @Component({
   selector: 'app-setup',
-  imports: [NameForm],
+  imports: [NameForm, Loading, LoadProblem, NzButtonModule, NzIconDirective],
   templateUrl: './setup.html',
-  styleUrls: ['../shared/plan.css', './setup.css'],
 })
 export class Setup {
   private readonly api = inject(GarageApi);

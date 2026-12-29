@@ -4,12 +4,16 @@ Status: current. Last checked in full against the code: 29 December 2026.
 
 **Direction:** the look comes from a parking garage. Concrete page, asphalt floors, white painted stalls, blue road signs. The floor plan is the one bold element; everything else stays plain.
 
-- **Colours** are named after what they represent, at the top of `frontend/src/styles.css`. Yellow marks the chosen spot and the current page only.
+- **Built with** Ant Design (NG-ZORRO) components and icons, and Tailwind classes (D-024). Style with classes in the template. Shared pieces are in `src/styles.css`, Ant's theme in `src/ant.less`.
+- **Two exceptions to Ant:** drop-down menus are the browser's own (`<select class="ant-input">`), and the switch is `shared/switch.ts`. Ant's versions do not tell screen readers what they are.
+- **Icons** come from Ant only, listed in `shared/icons.ts`. They always stand beside words and are hidden from screen readers.
+- **Colours** are named after what they represent, at the top of `frontend/src/styles.css`, and work as classes such as `bg-asphalt`. `ant.less` repeats the ones Ant needs: change both. Yellow marks the chosen spot and the current page only.
 - **Type:** headings and spot numbers use DIN, the lettering of road signs, where the computer has it. Text uses the system font. No fonts are downloaded.
-- **Shape:** square corners, because painted lines and signs have them. The one rounded shape is a car.
+- **Shape:** square corners, because painted lines and signs have them. The one large rounded shape is a car. Switches and radio buttons keep their usual round form, so people know what they are.
 - **Dashed outlines** are places not painted yet: choose one to add a spot, bay or floor.
 - **Painted bars** in a stall mean "taken, with no car on record".
 - **Choose, then act.** Choosing something on the plan opens it in the panel beside it, and the cursor moves there. On a phone the panel is above the plan, so this also scrolls to it.
 - **Status is always written in words,** never shown by colour alone.
+- **Money** is written as ₹150, without decimals when there are none. The pay button repeats the amount.
 - **Tone:** say what happened and what to do next. "Level 1, Bay A, spot 3 is occupied. Choose another spot."
-- Buttons and fields are at least 44 pixels high. Results and problems appear as pop-ups at the bottom, over the page, so nothing moves. A button that cannot work is replaced by the reason. Good news closes after 6 seconds. Problems stay until they are closed or the next action starts. If a page cannot load, it says so in place, with "Try again".
+- Buttons and fields are at least 44 pixels high. Results and problems appear as pop-ups at the bottom left, over the page, so nothing moves and the panel's buttons stay free. A button that cannot work is replaced by the reason. Good news closes after 6 seconds. Problems stay until they are closed or the next action starts. If a page cannot load, it says so in place, with "Try again".

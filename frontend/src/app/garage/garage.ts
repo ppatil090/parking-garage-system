@@ -1,8 +1,31 @@
-import { DatePipe } from '@angular/common';
-import { Component, ElementRef, computed, inject, signal } from '@angular/core';
+import { DatePipe, UpperCasePipe } from '@angular/common';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { GarageApi, ParkingRecord, Spot, SpotStatus, messageOf } from '../shared/garage-api';
+import { NzButtonModule } from 'ng-zorro-antd/button';
+import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
+import { NzInputDirective } from 'ng-zorro-antd/input';
+import { NzRadioModule } from 'ng-zorro-antd/radio';
+import {
+  GarageApi,
+  ParkingRecord,
+  Spot,
+  SpotStatus,
+  TestCard,
+  amountDue,
+  messageOf,
+  rupees,
+} from '../shared/garage-api';
+import { LoadProblem, Loading } from '../shared/page-parts';
 import { Session } from '../shared/session';
 import { Toasts } from '../shared/toasts';
 
@@ -21,13 +44,25 @@ interface FloorView {
 /** The attendant's screen: what is free, and check-in and check-out beside it. */
 @Component({
   selector: 'app-garage',
-  imports: [FormsModule, RouterLink, DatePipe],
+  imports: [
+    FormsModule,
+    RouterLink,
+    DatePipe,
+    UpperCasePipe,
+    Loading,
+    LoadProblem,
+    NzButtonModule,
+    NzCheckboxModule,
+    NzIconDirective,
+    NzInputDirective,
+    NzRadioModule,
+  ],
   templateUrl: './garage.html',
-  styleUrls: ['../shared/plan.css', './garage.css'],
 })
 export class Garage {
   private readonly api = inject(GarageApi);
   private readonly toasts = inject(Toasts);
+  private readonly injector = inject(Injector);
   protected readonly session = inject(Session);
   private readonly page: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -43,6 +78,16 @@ export class Garage {
   protected readonly plateIn = signal('');
   protected readonly plateOut = signal('');
   protected readonly busy = signal(false);
+
+  /** Set while a driver has to pay before the car can leave. */
+  protected readonly due = signal<{ plate: string; amount: number } | null>(null);
+  protected readonly card = signal<TestCard>('test_approved');
+  protected readonly cards: [TestCard, string][] = [
+    ['test_approved', 'Approved'],
+    ['test_declined', 'Declined'],
+    ['test_no_answer', 'No answer the first time'],
+  ];
+  protected readonly rupees = rupees;
 
   protected readonly available = computed(() =>
     this.spots().filter((s) => s.status === 'available'),
@@ -100,13 +145,14 @@ export class Garage {
   /** Choosing a spot fills in the form that fits it and moves there, which also helps on a phone. */
   protected select(spot: Spot): void {
     this.selectedId.set(spot.id);
+    this.due.set(null);
     const car = this.carIn(spot);
     if (car) {
       this.plateOut.set(car.licensePlate);
     }
     const field = car ? '#plate-out' : spot.status === 'available' ? '#plate-in' : null;
     if (field) {
-      this.page.querySelector<HTMLElement>(field)?.focus();
+      this.focus(field);
     }
   }
 
@@ -124,12 +170,54 @@ export class Garage {
     });
   }
 
+  /** Free stays leave at once. Otherwise the answer is the amount due, which opens the payment. */
   protected checkOut(): Promise<void> {
+    const plate = this.plateOut();
     return this.act(async () => {
-      const record = await this.api.checkOut(this.plateOut());
-      this.plateOut.set('');
-      return `${record.licensePlate} is checked out. ${record.spot} is available.`;
+      try {
+        return this.left(await this.api.checkOut(plate));
+      } catch (error) {
+        const amount = amountDue(error);
+        if (amount === null) {
+          throw error;
+        }
+        this.card.set('test_approved');
+        this.due.set({ plate, amount });
+        this.focus('.payment h2');
+        return null;
+      }
     });
+  }
+
+  protected pay(): Promise<void> {
+    const { plate, amount } = this.due()!;
+    return this.act(async () => {
+      try {
+        const record = await this.api.checkOut(plate, { method: this.card(), amountPaise: amount });
+        this.focus('#plate-out');
+        return `${rupees(amount)} is paid. ${this.left(record)}`;
+      } catch (error) {
+        const newAmount = amountDue(error);
+        if (newAmount === null) {
+          throw error;
+        }
+        // Another hour has started since the amount was shown. Nothing is charged.
+        this.due.set({ plate, amount: newAmount });
+        this.toasts.problem(`The price is now ${rupees(newAmount)}. Nothing was charged.`);
+        return null;
+      }
+    });
+  }
+
+  protected cancelPayment(): void {
+    this.due.set(null);
+    this.focus('#plate-out');
+  }
+
+  private left(record: ParkingRecord): string {
+    this.plateOut.set('');
+    this.due.set(null);
+    return `${record.licensePlate} is checked out. ${record.spot} is available.`;
   }
 
   protected mark(spot: Spot, status: SpotStatus): Promise<void> {
@@ -141,12 +229,21 @@ export class Garage {
 
   protected readonly label = label;
 
+  private focus(selector: string): void {
+    afterNextRender(() => this.page.querySelector<HTMLElement>(selector)?.focus(), {
+      injector: this.injector,
+    });
+  }
+
   /** Runs one change, reports the result and shows the garage as it now is, even after a refusal. */
-  private async act(change: () => Promise<string>): Promise<void> {
+  private async act(change: () => Promise<string | null>): Promise<void> {
     this.busy.set(true);
     this.toasts.clear();
     try {
-      this.toasts.done(await change());
+      const result = await change();
+      if (result) {
+        this.toasts.done(result);
+      }
     } catch (error) {
       this.toasts.problem(messageOf(error));
     }

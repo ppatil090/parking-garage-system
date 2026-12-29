@@ -11,6 +11,12 @@ export const routes: Routes = [
     canActivate: [needs('attendant')],
   },
   {
+    path: 'payments',
+    loadComponent: () => import('./payments/payments').then((m) => m.Payments),
+    title: 'Payments',
+    canActivate: [needs('attendant')],
+  },
+  {
     path: 'setup',
     loadComponent: () => import('./setup/setup').then((m) => m.Setup),
     title: 'Layout setup',

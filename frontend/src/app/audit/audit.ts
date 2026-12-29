@@ -1,7 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NzButtonModule } from 'ng-zorro-antd/button';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
+import { NzInputDirective } from 'ng-zorro-antd/input';
+import { NzTableModule } from 'ng-zorro-antd/table';
 import { AuditEvent, GarageApi, Page, messageOf } from '../shared/garage-api';
+import { LoadProblem, Loading, Pager } from '../shared/page-parts';
 
 const PAGE_SIZE = 20;
 
@@ -14,6 +19,10 @@ const ACTIONS: Record<string, string> = {
   login_switched_off: 'Login switched off',
   car_checked_in: 'Car checked in',
   car_checked_out: 'Car checked out',
+  payment_taken: 'Payment taken',
+  payment_declined: 'Payment declined',
+  payments_switched_on: 'Payments switched on',
+  payments_switched_off: 'Payments switched off',
   spot_status_changed: 'Spot status changed',
   plate_searched: 'Licence plate searched',
   layout_added: 'Layout added',
@@ -24,32 +33,52 @@ const ACTIONS: Record<string, string> = {
 /** The admin's screen: who did what, and when. */
 @Component({
   selector: 'app-audit',
-  imports: [FormsModule, DatePipe],
+  imports: [
+    FormsModule,
+    DatePipe,
+    Loading,
+    LoadProblem,
+    Pager,
+    NzButtonModule,
+    NzIconDirective,
+    NzInputDirective,
+    NzTableModule,
+  ],
   template: `
     <h1>Audit log</h1>
-    <p class="soft">
+    <p class="mt-2 text-ink-soft">
       What people did while login was on. Entries cannot be changed or deleted here.
     </p>
-    <form class="search" (ngSubmit)="show(0)">
+    <form class="my-4 flex flex-wrap items-center gap-x-3 gap-y-2" (ngSubmit)="show(0)">
       <label for="who">User name</label>
-      <input id="who" name="who" autocomplete="off" autocapitalize="none" [(ngModel)]="who" />
+      <input
+        nz-input
+        class="w-40!"
+        id="who"
+        name="who"
+        autocomplete="off"
+        autocapitalize="none"
+        [(ngModel)]="who"
+      />
       <label for="action">Show</label>
-      <select id="action" name="action" [(ngModel)]="action">
+      <select class="ant-input w-auto!" id="action" name="action" [(ngModel)]="action">
         <option value="">Everything</option>
         @for (a of actions; track a[0]) {
           <option [value]="a[0]">{{ a[1] }}</option>
         }
       </select>
-      <button class="main">Search</button>
+      <button nz-button nzType="primary">
+        <nz-icon nzType="search" aria-hidden="true" />Search
+      </button>
     </form>
 
     @if (problem()) {
-      <p class="message bad" role="alert">{{ problem() }}</p>
+      <app-load-problem [text]="problem()" (retry)="show(0)" />
     } @else if (result(); as r) {
       <p role="status">{{ r.total }} {{ r.total === 1 ? 'entry' : 'entries' }}</p>
       @if (r.items.length) {
-        <div class="scroll" tabindex="0" role="region" aria-label="Audit entries">
-          <table>
+        <div class="mt-2 overflow-x-auto" tabindex="0" role="region" aria-label="Audit entries">
+          <nz-table nzTemplateMode [nzShowPagination]="false" class="whitespace-nowrap">
             <thead>
               <tr>
                 <th scope="col">When</th>
@@ -70,24 +99,14 @@ const ACTIONS: Record<string, string> = {
                 </tr>
               }
             </tbody>
-          </table>
+          </nz-table>
         </div>
-        @if (pages() > 1) {
-          <nav class="pages" aria-label="Pages">
-            <button type="button" [disabled]="r.page === 0" (click)="show(r.page - 1)">
-              Newer
-            </button>
-            Page {{ r.page + 1 }} of {{ pages() }}
-            <button type="button" [disabled]="r.page + 1 >= pages()" (click)="show(r.page + 1)">
-              Older
-            </button>
-          </nav>
-        }
+        <app-pager [page]="r.page" [size]="r.size" [total]="r.total" (show)="show($event)" />
       } @else {
         <p>No entries match this search.</p>
       }
     } @else {
-      <p role="status">Loading the audit log.</p>
+      <app-loading text="Loading the audit log." />
     }
   `,
 })
@@ -101,7 +120,6 @@ export class Audit {
   protected readonly action = signal('');
   protected readonly result = signal<Page<AuditEvent> | null>(null);
   protected readonly problem = signal('');
-  protected readonly pages = computed(() => Math.ceil((this.result()?.total ?? 0) / PAGE_SIZE));
 
   constructor() {
     void this.show(0);

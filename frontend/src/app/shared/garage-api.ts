@@ -34,6 +34,28 @@ export interface ParkingRecord {
   checkedOutAt: string | null;
 }
 
+export type TestCard = 'test_approved' | 'test_declined' | 'test_no_answer';
+
+/** Amounts are in paise: 100 paise are 1 rupee. */
+export interface PaymentSetting {
+  required: boolean;
+  freeMinutes: number;
+  pricePerHourPaise: number;
+  maxPerDayPaise: number;
+}
+
+export interface Payment {
+  id: number;
+  parkingRecordId: number;
+  licensePlate: string;
+  spot: string;
+  amountPaise: number;
+  method: TestCard;
+  status: 'pending' | 'approved' | 'declined';
+  createdAt: string;
+  settledAt: string | null;
+}
+
 export interface Page<T> {
   items: T[];
   page: number;
@@ -100,7 +122,14 @@ export class GarageApi {
 
   checkIn = (licensePlate: string, spotId: number) =>
     this.post<ParkingRecord>('/check-ins', { licensePlate, spotId });
-  checkOut = (licensePlate: string) => this.post<ParkingRecord>('/check-outs', { licensePlate });
+  /** Without a payment, a stay that costs money is refused with the amount due: see amountDue. */
+  checkOut = (licensePlate: string, payment?: { method: TestCard; amountPaise: number }) =>
+    this.post<ParkingRecord>('/check-outs', { licensePlate, ...(payment ? { payment } : {}) });
+
+  paymentSetting = () => read(this.http.get<PaymentSetting>(API + '/payment-setting'));
+  setPayments = (required: boolean) =>
+    change(this.http.put<PaymentSetting>(API + '/payment-setting', { required }));
+  payments = (query: Query) => this.page<Payment>('/payments', query);
 
   parkedNow = () => this.all<ParkingRecord>('/parking-records', { active: true });
   records = (query: Query) => this.page<ParkingRecord>('/parking-records', query);
@@ -165,6 +194,22 @@ function isAway(error: unknown): boolean {
 
 function hasReason(error: unknown): error is HttpErrorResponse {
   return error instanceof HttpErrorResponse && typeof error.error?.detail === 'string';
+}
+
+/** The amount the API asks for, or null when it refused for another reason. */
+export function amountDue(error: unknown): number | null {
+  return error instanceof HttpErrorResponse && error.error?.code === 'payment_due'
+    ? error.error.amountPaise
+    : null;
+}
+
+/** 15000 paise is ₹150. */
+export function rupees(paise: number): string {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: paise % 100 ? 2 : 0,
+  }).format(paise / 100);
 }
 
 /** The API explains its refusals in plain words. Anything else means we could not reach it. */

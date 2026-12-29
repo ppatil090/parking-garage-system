@@ -1,18 +1,22 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { NzButtonModule } from 'ng-zorro-antd/button';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
+import { NzInputDirective } from 'ng-zorro-antd/input';
 import { messageOf } from '../shared/garage-api';
 import { Session } from '../shared/session';
 import { Toasts } from '../shared/toasts';
 
 @Component({
   selector: 'app-sign-in',
-  imports: [FormsModule],
+  imports: [FormsModule, NzButtonModule, NzInputDirective, NzIconDirective],
   template: `
     <h1>Sign in</h1>
-    <form (ngSubmit)="signIn()">
+    <form class="mt-4 grid max-w-80 gap-2" (ngSubmit)="signIn()">
       <label for="username">User name</label>
       <input
+        nz-input
         id="username"
         name="username"
         autocomplete="username"
@@ -22,6 +26,7 @@ import { Toasts } from '../shared/toasts';
       />
       <label for="password">Password</label>
       <input
+        nz-input
         id="password"
         name="password"
         type="password"
@@ -29,19 +34,10 @@ import { Toasts } from '../shared/toasts';
         required
         [(ngModel)]="password"
       />
-      <button class="main" [disabled]="busy()">Sign in</button>
+      <button nz-button nzType="primary" class="mt-2" [disabled]="busy()">
+        <nz-icon nzType="login" aria-hidden="true" />Sign in
+      </button>
     </form>
-  `,
-  styles: `
-    form {
-      display: grid;
-      gap: 0.5rem;
-      max-width: 20rem;
-      margin-top: 1rem;
-    }
-    button {
-      margin-top: 0.5rem;
-    }
   `,
 })
 export class SignIn {

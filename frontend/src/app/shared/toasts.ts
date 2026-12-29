@@ -1,4 +1,7 @@
 import { Component, Injectable, inject, signal } from '@angular/core';
+import { NzAlertComponent } from 'ng-zorro-antd/alert';
+import { NzButtonModule } from 'ng-zorro-antd/button';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
 
 export interface Toast {
   id: number;
@@ -44,50 +47,33 @@ export class Toasts {
 
 @Component({
   selector: 'app-toasts',
+  imports: [NzAlertComponent, NzButtonModule, NzIconDirective],
+  host: {
+    class:
+      'pointer-events-none fixed inset-x-gutter bottom-4 z-10 grid min-[56rem]:justify-items-start',
+  },
   template: `
     <!-- Both regions are always on the page, so screen readers notice what appears in them. -->
     @for (good of [true, false]; track good) {
-      <div [attr.role]="good ? 'status' : 'alert'">
+      <div class="w-[min(26rem,100%)]" [attr.role]="good ? 'status' : 'alert'">
         @for (toast of toasts.all(); track toast.id) {
           @if (toast.good === good) {
-            <p class="message" [class.good]="good" [class.bad]="!good">
-              <span>{{ toast.text }}</span>
-              <button type="button" (click)="toasts.close(toast.id)">
-                Close<span class="hidden"> message: {{ toast.text }}</span>
+            <nz-alert
+              class="pointer-events-auto mt-2 block"
+              nzShowIcon
+              [nzType]="good ? 'success' : 'error'"
+              [nzMessage]="toast.text"
+              [nzAction]="close"
+            />
+            <ng-template #close>
+              <button nz-button nzType="text" type="button" (click)="toasts.close(toast.id)">
+                <nz-icon nzType="close" aria-hidden="true" />
+                <span class="sr-only">Close message: {{ toast.text }}</span>
               </button>
-            </p>
+            </ng-template>
           }
         }
       </div>
-    }
-  `,
-  styles: `
-    :host {
-      position: fixed;
-      right: var(--gutter);
-      bottom: 1rem;
-      left: var(--gutter);
-      z-index: 10;
-      display: grid;
-      justify-items: end;
-      pointer-events: none;
-    }
-    div {
-      width: min(26rem, 100%);
-    }
-    p {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-top: 0.5rem;
-      border-width: 2px;
-      pointer-events: auto;
-    }
-    button {
-      flex: none;
-      border-color: currentColor;
-      color: inherit;
     }
   `,
 })

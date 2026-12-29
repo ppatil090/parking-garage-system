@@ -1,48 +1,48 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NzButtonModule } from 'ng-zorro-antd/button';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
 import { messageOf } from './shared/garage-api';
 import { Session } from './shared/session';
+import { Switch } from './shared/switch';
 import { ToastList, Toasts } from './shared/toasts';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ToastList],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    ToastList,
+    Switch,
+    NzButtonModule,
+    NzIconDirective,
+  ],
   template: `
-    <header>
-      <span class="name">Parking garage</span>
-      <nav aria-label="Main">
-        @if (session.can('attendant')) {
+    <header
+      class="flex min-h-16 flex-wrap items-center gap-x-8 gap-y-1 bg-sign px-gutter py-2 text-paint"
+    >
+      <span class="font-sign text-[1.375rem] font-bold">Parking garage</span>
+      <nav aria-label="Main" class="flex flex-wrap">
+        @for (link of links(); track link.to) {
           <a
-            routerLink="/"
-            routerLinkActive="here"
+            class="flex items-center gap-2 border-b-3 border-transparent px-3 py-2.5 text-paint hover:text-paint hover:underline"
+            [routerLink]="link.to"
+            routerLinkActive="border-marking!"
             ariaCurrentWhenActive="page"
             [routerLinkActiveOptions]="{ exact: true }"
-            >Garage</a
+            ><nz-icon [nzType]="link.icon" aria-hidden="true" />{{ link.text }}</a
           >
-          <a routerLink="/history" routerLinkActive="here" ariaCurrentWhenActive="page">History</a>
-        }
-        @if (session.can('admin')) {
-          <a routerLink="/setup" routerLinkActive="here" ariaCurrentWhenActive="page"
-            >Layout setup</a
-          >
-        }
-        @if (session.loginRequired() && session.can('admin')) {
-          <a routerLink="/audit" routerLinkActive="here" ariaCurrentWhenActive="page">Audit log</a>
         }
       </nav>
-      <div class="login">
+      <div class="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1">
         @if (session.canSwitch()) {
-          <button
-            type="button"
-            role="switch"
-            class="switch"
-            [attr.aria-checked]="session.loginRequired()"
+          <app-switch
+            text="Login"
+            [on]="session.loginRequired()"
             [disabled]="busy()"
-            (click)="switchLogin()"
-          >
-            Login <span class="track"></span>
-            <span aria-hidden="true">{{ session.loginRequired() ? 'On' : 'Off' }}</span>
-          </button>
+            (change)="switchLogin()"
+          />
         }
         @if (session.user(); as user) {
           <span
@@ -51,87 +51,14 @@ import { ToastList, Toasts } from './shared/toasts';
               , {{ user.role }}
             }
           </span>
-          <button type="button" [disabled]="busy()" (click)="signOut()">Sign out</button>
+          <button nz-button nzGhost type="button" [disabled]="busy()" (click)="signOut()">
+            <nz-icon nzType="logout" aria-hidden="true" />Sign out
+          </button>
         }
       </div>
     </header>
-    <main><router-outlet /></main>
+    <main class="max-w-[82rem] px-gutter pt-6 pb-12"><router-outlet /></main>
     <app-toasts />
-  `,
-  styles: `
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.25rem 2rem;
-      min-height: 4rem;
-      padding: 0.5rem var(--gutter);
-      background: var(--sign);
-      color: var(--paint);
-    }
-    .name {
-      font: 700 1.375rem var(--sign-font);
-    }
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-    }
-    a {
-      padding: 0.625rem 0.75rem;
-      color: inherit;
-      text-decoration: none;
-      border-bottom: 3px solid transparent;
-    }
-    a:hover {
-      text-decoration: underline;
-    }
-    a.here {
-      border-color: var(--marking);
-    }
-    .login {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.25rem 1rem;
-      margin-left: auto;
-    }
-    .login button {
-      border-color: transparent;
-      color: inherit;
-    }
-    .login button:hover {
-      text-decoration: underline;
-    }
-    .switch {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .track {
-      width: 2.5rem;
-      height: 1.25rem;
-      padding: 0.1875rem;
-      border: 1px solid currentColor;
-    }
-    .track::before {
-      content: '';
-      display: block;
-      width: 0.875rem;
-      height: 100%;
-      background: currentColor;
-    }
-    [aria-checked='true'] .track::before {
-      margin-left: auto;
-      background: var(--marking);
-    }
-    .login button:focus-visible,
-    a:focus-visible {
-      outline-color: var(--marking);
-    }
-    main {
-      padding: 1.5rem var(--gutter) 3rem;
-      max-width: 82rem;
-    }
   `,
 })
 export class App {
@@ -139,6 +66,23 @@ export class App {
   protected readonly busy = signal(false);
   private readonly toasts = inject(Toasts);
   private readonly router = inject(Router);
+
+  protected readonly links = computed(() => {
+    const attendant = this.session.can('attendant');
+    const admin = this.session.can('admin');
+    return [
+      { to: '/', text: 'Garage', icon: 'car', shown: attendant },
+      { to: '/history', text: 'History', icon: 'history', shown: attendant },
+      { to: '/payments', text: 'Payments', icon: 'credit-card', shown: attendant },
+      { to: '/setup', text: 'Layout setup', icon: 'layout', shown: admin },
+      {
+        to: '/audit',
+        text: 'Audit log',
+        icon: 'audit',
+        shown: admin && this.session.loginRequired(),
+      },
+    ].filter((link) => link.shown);
+  });
 
   protected switchLogin(): Promise<void> {
     const on = !this.session.loginRequired();

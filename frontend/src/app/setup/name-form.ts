@@ -1,16 +1,19 @@
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NzButtonModule } from 'ng-zorro-antd/button';
+import { NzInputDirective } from 'ng-zorro-antd/input';
 
 let nextId = 1;
 
 /** One field with its rule written under it, and a button. Used to add and to rename. */
 @Component({
   selector: 'app-name-form',
-  imports: [FormsModule],
+  imports: [FormsModule, NzButtonModule, NzInputDirective],
   template: `
-    <form (ngSubmit)="submit()">
+    <form class="grid gap-2" (ngSubmit)="submit()">
       <label [for]="id">{{ label() }}</label>
       <input
+        nz-input
         [id]="id"
         name="value"
         autocomplete="off"
@@ -19,21 +22,15 @@ let nextId = 1;
         [maxLength]="maxLength()"
         [(ngModel)]="value"
       />
-      <p class="soft" [id]="id + '-help'">{{ help() }}</p>
-      <button class="main" [disabled]="!value().trim() || value().trim() === unchanged()">
+      <p class="text-sm text-ink-soft" [id]="id + '-help'">{{ help() }}</p>
+      <button
+        nz-button
+        nzType="primary"
+        [disabled]="!value().trim() || value().trim() === unchanged()"
+      >
         {{ action() }}
       </button>
     </form>
-  `,
-  styles: `
-    form {
-      display: grid;
-      gap: 0.5rem;
-    }
-    p {
-      margin: 0;
-      font-size: 0.875rem;
-    }
   `,
 })
 export class NameForm {

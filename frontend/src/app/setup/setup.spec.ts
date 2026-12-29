@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Spot } from '../shared/garage-api';
+import { provideIcons } from '../shared/icons';
 import { Toasts } from '../shared/toasts';
 import { Setup } from './setup';
 
@@ -22,7 +23,7 @@ describe('Setup', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideIcons()],
     });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(Setup);

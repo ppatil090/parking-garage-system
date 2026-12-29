@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { App } from '../app';
 import { routes } from '../app.routes';
 import { GarageApi, Role, SessionState, messageOf } from './garage-api';
+import { provideIcons } from './icons';
 import { Session, signInWhenAsked } from './session';
 import { Toasts } from './toasts';
 
@@ -25,6 +26,7 @@ describe('Session', () => {
         provideHttpClient(withInterceptors([signInWhenAsked])),
         provideHttpClientTesting(),
         provideRouter(routes),
+        provideIcons(),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -51,7 +53,7 @@ describe('Session', () => {
 
   it('shows every working page and the switch while login is off', async () => {
     expect(await start(off)).toEqual({
-      links: ['Garage', 'History', 'Layout setup'],
+      links: ['Garage', 'History', 'Payments', 'Layout setup'],
       hasSwitch: true,
     });
     expect(await open('/setup')).toBe('/setup');
@@ -64,8 +66,14 @@ describe('Session', () => {
   });
 
   it.each<[Role, string[], boolean, string, string]>([
-    ['attendant', ['Garage', 'History'], false, '/', '/'],
-    ['admin', ['Garage', 'History', 'Layout setup', 'Audit log'], true, '/setup', '/audit'],
+    ['attendant', ['Garage', 'History', 'Payments'], false, '/', '/'],
+    [
+      'admin',
+      ['Garage', 'History', 'Payments', 'Layout setup', 'Audit log'],
+      true,
+      '/setup',
+      '/audit',
+    ],
   ])('gives the %s the right pages', async (role, links, hasSwitch, setup, audit) => {
     expect(await start(as(role))).toEqual({ links, hasSwitch });
     expect(await open('/setup')).toBe(setup);

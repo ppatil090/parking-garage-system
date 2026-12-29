@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ParkingRecord, Spot } from '../shared/garage-api';
+import { provideIcons } from '../shared/icons';
 import { Toasts } from '../shared/toasts';
 import { Garage } from './garage';
 
@@ -31,7 +32,12 @@ describe('Garage', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        provideIcons(),
+      ],
     });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(Garage);
@@ -122,6 +128,83 @@ describe('Garage', () => {
     expect(toasts()).toMatchObject([
       { good: false, text: 'No car with this plate is parked here.' },
     ]);
+  });
+
+  const due = (amountPaise: number, code = 'payment_due', detail = 'An amount is due.') =>
+    [
+      { code, detail, amountPaise },
+      { status: 402, statusText: 'Payment Required' },
+    ] as const;
+
+  /** Chooses the parked car, asks to check it out, and answers that 150 rupees are due. */
+  async function openPayment() {
+    await answerLoad([spot(2, 'occupied')], [car]);
+    stalls()[0].click();
+    await settle();
+    button('Check out').click();
+    await settle();
+    const request = http.expectOne('/api/v1/check-outs');
+    expect(request.request.body).toEqual({ licensePlate: 'DEMO1' });
+    request.flush(...due(15_000));
+    await settle();
+    await answerLoad([spot(2, 'occupied')], [car]);
+  }
+
+  it('shows the amount due, then pays and checks the car out', async () => {
+    await openPayment();
+    expect(toasts()).toEqual([]);
+    expect(page.querySelector('.payment')?.textContent).toContain('₹150');
+    button('Pay ₹150 and check out').click();
+    await settle();
+    const request = http.expectOne('/api/v1/check-outs');
+    expect(request.request.body).toEqual({
+      licensePlate: 'DEMO1',
+      payment: { method: 'test_approved', amountPaise: 15_000 },
+    });
+    request.flush({ ...car, checkedOutAt: '2026-01-01T12:30:00Z' });
+    await settle();
+    await answerLoad([spot(2, 'available')]);
+    expect(toasts()).toMatchObject([
+      {
+        good: true,
+        text: '₹150 is paid. DEMO1 is checked out. Level 1, Bay A, spot 2 is available.',
+      },
+    ]);
+    expect(page.querySelector('.payment')).toBeNull();
+  });
+
+  it('keeps the payment open after a declined card', async () => {
+    await openPayment();
+    page.querySelectorAll<HTMLInputElement>('input[type=radio]')[1].click();
+    await settle();
+    button('Pay ₹150 and check out').click();
+    await settle();
+    const request = http.expectOne('/api/v1/check-outs');
+    expect(request.request.body.payment.method).toBe('test_declined');
+    request.flush(...due(15_000, 'payment_declined', 'The payment was declined.'));
+    await settle();
+    await answerLoad([spot(2, 'occupied')], [car]);
+    expect(toasts()).toMatchObject([{ good: false, text: 'The payment was declined.' }]);
+    expect(button('Pay ₹150 and check out')).toBeDefined();
+  });
+
+  it('shows a price that has gone up instead of charging it', async () => {
+    await openPayment();
+    button('Pay ₹150 and check out').click();
+    await settle();
+    http.expectOne('/api/v1/check-outs').flush(...due(20_000));
+    await settle();
+    await answerLoad([spot(2, 'occupied')], [car]);
+    expect(button('Pay ₹200 and check out')).toBeDefined();
+    expect(toasts()[0].text).toContain('The price is now ₹200');
+  });
+
+  it('closes the payment when it is cancelled or another spot is chosen', async () => {
+    await openPayment();
+    button('Cancel').click();
+    await settle();
+    expect(page.querySelector('.payment')).toBeNull();
+    expect(page.querySelector<HTMLInputElement>('#plate-out')!.value).toBe('DEMO1');
   });
 
   it('offers no way to free a spot by hand while a car is parked in it', async () => {
