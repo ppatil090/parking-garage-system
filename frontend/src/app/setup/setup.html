@@ -1,0 +1,232 @@
+<h1>Layout setup</h1>
+<p class="intro">
+  A floor holds bays, and a bay holds parking spots. Choose one on the plan to change it.
+</p>
+<dl class="guide">
+  <div>
+    <dt>Add</dt>
+    <dd>
+      Choose a dashed outline: "Add spot" in a bay, "Add bay" on a floor, or "Add floor" under the
+      last floor.
+    </dd>
+  </div>
+  <div>
+    <dt>Rename</dt>
+    <dd>
+      Choose a spot, or "Edit" beside a floor or bay. Type the new name or number, then save it.
+    </dd>
+  </div>
+  <div>
+    <dt>Delete</dt>
+    <dd>
+      Choose it the same way, then "Delete". Delete a bay's spots before the bay, and a floor's bays
+      before the floor.
+    </dd>
+  </div>
+</dl>
+
+@if (floors(); as list) {
+  <div class="layout">
+    <section aria-label="Garage plan">
+      @for (floor of list; track floor.id) {
+        <section class="floor" [attr.aria-label]="floor.name">
+          <div class="heading">
+            <h2>{{ floor.name }}</h2>
+            <button
+              type="button"
+              [id]="'floor-' + floor.id"
+              [attr.aria-pressed]="isChosen('floor', floor.id)"
+              (click)="choose('floor', floor.id)"
+            >
+              Edit<span class="hidden"> {{ floor.name }}</span>
+            </button>
+          </div>
+          @for (bay of floor.bays; track bay.id) {
+            <div class="heading">
+              <h3>{{ bay.name }}</h3>
+              <button
+                type="button"
+                [id]="'bay-' + bay.id"
+                [attr.aria-pressed]="isChosen('bay', bay.id)"
+                (click)="choose('bay', bay.id)"
+              >
+                Edit<span class="hidden"> {{ bay.name }}</span>
+              </button>
+            </div>
+            <ul>
+              @for (spot of bay.spots; track spot.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="stall"
+                    [id]="'spot-' + spot.id"
+                    [attr.aria-pressed]="isChosen('spot', spot.id)"
+                    (click)="choose('spot', spot.id)"
+                  >
+                    <span
+                      ><span class="hidden">Spot </span
+                      ><span class="number">{{ spot.number }}</span>
+                      @if (spot.status === 'occupied') {
+                        <span class="hidden">, </span><span class="state">occupied</span>
+                      }
+                    </span>
+                  </button>
+                </li>
+              }
+              <li>
+                <button
+                  type="button"
+                  class="stall planned"
+                  [id]="'add-spot-' + bay.id"
+                  [attr.aria-pressed]="isChosen('add-spot', bay.id)"
+                  (click)="choose('add-spot', bay.id)"
+                >
+                  Add spot<span class="hidden"> to {{ bay.name }}</span>
+                </button>
+              </li>
+            </ul>
+          }
+          <button
+            type="button"
+            class="planned wide"
+            [id]="'add-bay-' + floor.id"
+            [attr.aria-pressed]="isChosen('add-bay', floor.id)"
+            (click)="choose('add-bay', floor.id)"
+          >
+            Add bay<span class="hidden"> to {{ floor.name }}</span>
+          </button>
+        </section>
+      } @empty {
+        <p>There are no floors yet. Add the first one.</p>
+      }
+      <button
+        type="button"
+        class="planned wide new-floor"
+        id="add-floor-0"
+        [attr.aria-pressed]="isChosen('add-floor', 0)"
+        (click)="choose('add-floor', 0)"
+      >
+        Add floor
+      </button>
+    </section>
+
+    <aside aria-label="Change the layout">
+      @if (panel(); as p) {
+        <div class="heading">
+          <h2 tabindex="-1">{{ p.title }}</h2>
+          <button type="button" (click)="close()">Close</button>
+        </div>
+        @switch (p.kind) {
+          @case ('add-floor') {
+            <app-name-form
+              label="Floor name"
+              help="For example, Level 4 or Roof. Up to 50 characters, not used by another floor."
+              action="Add this floor"
+              (saved)="addFloor($event)"
+            />
+          }
+          @case ('add-bay') {
+            <app-name-form
+              label="Bay name"
+              help="For example, Bay C. Up to 50 characters, not used twice on one floor."
+              action="Add this bay"
+              (saved)="addBay(p.floor, $event)"
+            />
+          }
+          @case ('add-spot') {
+            <app-name-form
+              label="Spot number"
+              help="1 to 10 letters, digits or hyphens, not used twice in one bay. A new spot is available at once."
+              action="Add this spot"
+              [start]="nextNumber(p.bay)"
+              [round]="p.bay.spots.length"
+              [maxLength]="10"
+              (saved)="addSpot(p.bay, $event)"
+            />
+          }
+          @case ('floor') {
+            <app-name-form
+              label="New floor name"
+              help="Up to 50 characters, not used by another floor."
+              action="Save new name"
+              [start]="p.floor.name"
+              [unchanged]="p.floor.name"
+              (saved)="renameFloor(p.floor, $event)"
+            />
+            <section>
+              <h3>Delete this floor</h3>
+              @if (p.floor.bays.length; as count) {
+                <p>
+                  {{ p.floor.name }} has {{ count }} {{ count === 1 ? 'bay' : 'bays' }}. Delete
+                  {{ count === 1 ? 'it' : 'them' }} first, then the floor.
+                </p>
+              } @else {
+                <p>It is empty, so it can be deleted.</p>
+                <button type="button" class="danger" (click)="removeFloor(p.floor)">
+                  Delete {{ p.floor.name }}
+                </button>
+              }
+            </section>
+          }
+          @case ('bay') {
+            <app-name-form
+              label="New bay name"
+              help="Up to 50 characters, not used twice on one floor."
+              action="Save new name"
+              [start]="p.bay.name"
+              [unchanged]="p.bay.name"
+              (saved)="renameBay(p.bay, $event)"
+            />
+            <section>
+              <h3>Delete this bay</h3>
+              @if (p.bay.spots.length; as count) {
+                <p>
+                  {{ p.bay.name }} has {{ count }} {{ count === 1 ? 'spot' : 'spots' }}. Delete
+                  {{ count === 1 ? 'it' : 'them' }} first, then the bay.
+                </p>
+              } @else {
+                <p>It is empty, so it can be deleted.</p>
+                <button type="button" class="danger" (click)="removeBay(p.bay)">
+                  Delete {{ p.bay.name }}
+                </button>
+              }
+            </section>
+          }
+          @case ('spot') {
+            <app-name-form
+              label="New spot number"
+              help="1 to 10 letters, digits or hyphens, not used twice in one bay. The spot keeps its status and history."
+              action="Save new number"
+              [start]="p.spot.number"
+              [unchanged]="p.spot.number"
+              [maxLength]="10"
+              (saved)="renameSpot(p.spot, $event)"
+            />
+            <section>
+              <h3>Delete this spot</h3>
+              @if (p.spot.status === 'occupied') {
+                <p>It is occupied, so it cannot be deleted.</p>
+              } @else {
+                <p>
+                  This works only if the spot has never held a car. Otherwise it stays, to keep its
+                  history.
+                </p>
+                <button type="button" class="danger" (click)="removeSpot(p.spot)">
+                  Delete spot {{ p.spot.number }}
+                </button>
+              }
+            </section>
+          }
+        }
+      } @else {
+        <h2>Nothing chosen</h2>
+        <p>Choose a spot, an "Edit" button or a dashed outline on the plan.</p>
+      }
+    </aside>
+  </div>
+} @else if (loadError()) {
+  <p class="message bad" role="alert">{{ loadError() }}</p>
+  <p><button type="button" (click)="load()">Try again</button></p>
+} @else {
+  <p role="status">Loading the layout.</p>
+}

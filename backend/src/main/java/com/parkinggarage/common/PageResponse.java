@@ -1,5 +1,6 @@
 package com.parkinggarage.common;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.function.Function;
 import org.springframework.data.domain.Page;
@@ -7,7 +8,11 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
 /** One page of a list, with the total so that callers know whether to ask for more. */
-public record PageResponse<T>(List<T> items, int page, int size, long total) {
+public record PageResponse<T>(
+        @Schema(description = "The rows on this page") List<T> items,
+        @Schema(description = "Number of this page. The first is 0", example = "0") int page,
+        @Schema(description = "Most rows a page can hold", example = "100") int size,
+        @Schema(description = "All matches, on all pages", example = "48") long total) {
 
     public static final int MAX_SIZE = 500;
 

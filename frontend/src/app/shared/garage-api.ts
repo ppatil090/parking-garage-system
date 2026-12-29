@@ -94,6 +94,7 @@ export class GarageApi {
 
   spots = () => this.all<Spot>('/spots');
   addSpot = (bayId: number, number: string) => this.post<Spot>(`/bays/${bayId}/spots`, { number });
+  renameSpot = (id: number, number: string) => this.patch<Spot>(`/spots/${id}`, { number });
   setStatus = (id: number, status: SpotStatus) => this.patch<Spot>(`/spots/${id}`, { status });
   deleteSpot = (id: number) => this.delete(`/spots/${id}`);
 

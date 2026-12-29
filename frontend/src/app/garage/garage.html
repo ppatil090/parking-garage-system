@@ -1,4 +1,7 @@
 <h1>Garage</h1>
+<p class="intro">
+  Choose a spot on the plan to check a car in or out. The panel also lets you mark a spot by hand.
+</p>
 
 @switch (state()) {
   @case ('loading') {
@@ -43,7 +46,9 @@
 
           @for (floor of shownFloors(); track floor.id) {
             <section class="floor">
-              <h2>{{ floor.name }}</h2>
+              <h2>
+                {{ floor.name }} <span class="free">{{ freeOn(floor.id) }}</span>
+              </h2>
               @for (bay of floor.bays; track bay.id) {
                 <h3>{{ bay.name }}</h3>
                 <ul>
@@ -59,6 +64,8 @@
                         <span class="state">{{ spot.status }}</span>
                         @if (carIn(spot); as car) {
                           <span class="car">{{ car.licensePlate }}</span>
+                        } @else if (spot.status === 'occupied') {
+                          <span class="blocked"></span>
                         }
                       </button>
                     </li>

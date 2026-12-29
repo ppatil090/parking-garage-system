@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0, 29 December 2026 (waiting for the architect's approval)
+
+- Layout setup explains how to add, rename and delete, and works on the floor plan
+- Spots can be renamed on the website
+- The garage page shows free spots per floor, marks spots taken by hand, and moves to the right form when a spot is chosen
+- The API page has a guide, and describes every call, parameter, field and error. It also works while login is on
+
 ## 0.2.0, 29 December 2026 (waiting for the architect's approval)
 
 - Login that can be switched on and off, with attendant, manager and admin roles

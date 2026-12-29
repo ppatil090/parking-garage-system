@@ -116,3 +116,9 @@ What would change this: a second system in the same step, such as a payment. The
 Why: repeating a read is harmless. After a change that gets no answer, only a person can tell whether it should be sent again, so the website says so and shows the current state
 How: up to two more tries, after 0.5 and 1 second, only when the service could not be reached or was busy
 Where: `frontend/src/app/shared/garage-api.ts`
+
+### D-017: Layout setup works on the floor plan, and spots can be renamed there
+2026-12-29, Accepted for the goal, Proposed for the design. Decided by: architect asked for clearer instructions to add, delete and rename; the design is Claude's proposal
+Why: the old page was a long list of the same buttons, and had no way to rename a spot. The plan is the one people know from the garage page
+How: choose a floor, bay or spot, then change it in the panel beside the plan. Dashed outlines add something new. If something cannot be deleted, the panel says why
+Where: `frontend/src/app/setup/`, `frontend/src/app/shared/plan.css`

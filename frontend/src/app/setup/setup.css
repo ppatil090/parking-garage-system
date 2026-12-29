@@ -1,0 +1,94 @@
+.intro {
+  margin: 0.5rem 0 1rem;
+}
+.guide {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem 2rem;
+  margin: 0 0 1.5rem;
+}
+dt {
+  font: 700 1.0625rem var(--sign-font);
+}
+dd {
+  margin: 0;
+  max-width: 24rem;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.floor .heading {
+  justify-content: start;
+}
+.floor h3 {
+  margin-top: 0;
+}
+.floor .heading + ul {
+  margin-bottom: 1rem;
+}
+.floor .heading button {
+  border-color: transparent;
+  color: var(--paint);
+  text-decoration: underline;
+}
+.floor button:focus-visible {
+  outline-color: var(--marking);
+}
+.floor .heading button[aria-pressed='true'] {
+  border-color: var(--marking);
+}
+
+.stall {
+  height: 4.75rem;
+}
+.stall > span {
+  display: grid;
+  justify-items: center;
+}
+/* A dashed outline is a place that has not been painted yet. */
+.planned {
+  border: 2px dashed currentColor;
+  color: var(--paint);
+}
+.stall.planned {
+  place-content: center;
+  border-width: 2px 2px 0;
+  font-weight: 600;
+}
+.wide {
+  width: 100%;
+}
+.new-floor {
+  color: var(--ink);
+}
+.planned[aria-pressed='true'] {
+  border-color: var(--marking);
+}
+.new-floor[aria-pressed='true'] {
+  border-color: var(--sign);
+}
+
+aside > .heading {
+  padding-top: 1rem;
+  border-top: 1px solid var(--ink-soft);
+}
+aside > .heading button {
+  flex: none;
+}
+aside section {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ink-soft);
+}
+aside p {
+  margin: 0;
+}
+.danger {
+  border-color: var(--stop);
+  color: var(--stop);
+}

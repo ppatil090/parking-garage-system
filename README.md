@@ -15,7 +15,7 @@ Needs Java 25 and Node 26. On the architect's Mac, both are already installed an
 | Address | What it is |
 | --- | --- |
 | http://localhost:4200 | The website |
-| http://127.0.0.1:8080/api-docs | Every API call, with a button to try it |
+| http://127.0.0.1:8080/api-docs | How to use the API, with every call and parameter explained and a button to try each one |
 | http://127.0.0.1:8080/health | Health check |
 
 The first start fills the garage with sample cars. To start again from the sample data, stop the backend and delete `backend/data`.

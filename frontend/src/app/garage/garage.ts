@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { GarageApi, ParkingRecord, Spot, SpotStatus, messageOf } from '../shared/garage-api';
@@ -23,12 +23,13 @@ interface FloorView {
   selector: 'app-garage',
   imports: [FormsModule, RouterLink, DatePipe],
   templateUrl: './garage.html',
-  styleUrl: './garage.css',
+  styleUrls: ['../shared/plan.css', './garage.css'],
 })
 export class Garage {
   private readonly api = inject(GarageApi);
   private readonly toasts = inject(Toasts);
   protected readonly session = inject(Session);
+  private readonly page: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
   protected readonly loadError = signal('');
@@ -91,12 +92,21 @@ export class Garage {
     return this.carBySpot().get(spot.id);
   }
 
-  /** Choosing a spot also fills in the form that fits it. */
+  protected freeOn(floorId: number): string {
+    const spots = this.spots().filter((s) => s.floorId === floorId);
+    return `${spots.filter((s) => s.status === 'available').length} of ${spots.length} available`;
+  }
+
+  /** Choosing a spot fills in the form that fits it and moves there, which also helps on a phone. */
   protected select(spot: Spot): void {
     this.selectedId.set(spot.id);
     const car = this.carIn(spot);
     if (car) {
       this.plateOut.set(car.licensePlate);
+    }
+    const field = car ? '#plate-out' : spot.status === 'available' ? '#plate-in' : null;
+    if (field) {
+      this.page.querySelector<HTMLElement>(field)?.focus();
     }
   }
 

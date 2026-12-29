@@ -4,19 +4,21 @@ Status: current. Last checked in full: 29 December 2026.
 
 `./check.sh` runs everything automatic.
 
-| Suite | Where | Result on 0.2.0 |
+| Suite | Where | Result on 0.3.0 |
 | --- | --- | --- |
-| API with a real in-memory database: every rule in the spec | `backend/src/test`, 39 tests | Passed |
+| API with a real in-memory database: every rule in the spec | `backend/src/test`, 40 tests | Passed |
 | Simultaneous requests: 6 cars for one spot, one car for 6 spots, 10 rounds each | `ParkingApiTests` | Passed, exactly one wins each time |
 | Roles: every API call as nobody, attendant, manager and admin | `LoginApiTests`. A new call without a role fails the test | Passed |
 | Sign-in with real cookies | `SessionCookieTests` | Passed |
-| Garage screen | `garage.spec.ts`, 8 tests | Passed |
+| API page: every call, parameter, field and error is described, and nothing is filled in beforehand | `ApiDescriptionTests` | Passed |
+| Garage screen | `garage.spec.ts`, 10 tests | Passed |
+| Layout setup screen | `setup.spec.ts`, 7 tests | Passed |
 | Pages by role, ended session, retries, pop-ups | `session.spec.ts`, 11 tests | Passed |
 | Upgrade of a database already in use | By hand: V2 on the demo database, nothing lost | Passed |
 | Known flaws, frontend packages | `npm audit` | Passed, none |
 | Known flaws, 109 Java packages | OSV database, by hand | Passed, none |
 | All journeys in the browser | By hand, in the app's built-in browser | Passed |
-| Accessibility | axe 4.14.1 WCAG A and AA rules on all five pages, by hand | Passed, no failures |
+| Accessibility | axe 4.14.1 WCAG A and AA rules on all five pages, by hand | Passed, no failures. Repeated for 0.3.0 on the garage and layout setup pages |
 | Phone width, 375 pixels | By hand | Passed, no sideways scrolling |
 
 ## The API, checked point by point
@@ -47,9 +49,11 @@ Status: current. Last checked in full: 29 December 2026.
 | Audit entry in the same transaction | `aFailingAuditEntryUndoesTheCheckIn` |
 | Clear answer when the database is busy | `aWaitThatTakesTooLongEndsAndSavesNothing` |
 
-**Review:** the login change was read twice after it was built, once for bugs and once for security. It found three faults, each now fixed with a test. No second reviewer has read it.
+**Review of 0.3.0:** read twice by its author, for bugs and for security. Using the API page by hand found two traps, both now covered by a test: a sample that would have renamed a spot, and fields filled in beforehand.
 
-**Not covered:** automatic tests for the history, setup and audit screens, automatic full journeys, other browsers, screen readers, load, PostgreSQL, code coverage, licence and secret scans.
+**Review of 0.2.0:** the login change was read twice after it was built, once for bugs and once for security. It found three faults, each now fixed with a test. No second reviewer has read it.
+
+**Not covered:** automatic tests for the history and audit screens, automatic full journeys, other browsers, screen readers, load, PostgreSQL, code coverage, licence and secret scans.
 
 ## Which documents a change affects
 

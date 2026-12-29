@@ -3,6 +3,9 @@ package com.parkinggarage.security;
 import com.parkinggarage.audit.AuditAction;
 import com.parkinggarage.audit.AuditNotice;
 import com.parkinggarage.common.ApiException;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -34,17 +37,24 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1")
-@Tag(name = "Login")
+@Tag(name = "3. Login", description = "Login is off at first. While it is on, every call needs a signed-in user with the right role.")
 public class SessionController {
 
     /** user is null when nobody is signed in. */
-    public record SessionResponse(boolean loginRequired, boolean canBeSwitched, UserResponse user) {}
+    public record SessionResponse(
+            @Schema(description = "true while login is on") boolean loginRequired,
+            @Schema(description = "false where login is always on") boolean canBeSwitched,
+            @Schema(description = "Who is signed in. Empty (null) when nobody is") UserResponse user) {}
 
-    public record UserResponse(String username, String role) {}
+    public record UserResponse(
+            @Schema(description = "User name", example = "attendant") String username,
+            @Schema(description = "attendant, manager or admin", example = "attendant") String role) {}
 
     public record SignInRequest(
+            @Schema(description = "User name. Capitals do not matter", example = "attendant")
             @NotBlank(message = "Enter your user name.")
             @Size(max = 50, message = "This user name is too long.") String username,
+            @Schema(description = "Password")
             @NotBlank(message = "Enter your password.")
             @Size(max = 200, message = "This password is too long.") String password) {
 
@@ -55,7 +65,9 @@ public class SessionController {
         }
     }
 
-    public record LoginSettingRequest(@NotNull(message = "Say whether login is required.") Boolean required) {}
+    public record LoginSettingRequest(
+            @Schema(description = "true switches login on, false switches it off", example = "true")
+            @NotNull(message = "Say whether login is required.") Boolean required) {}
 
     private final LoginSwitch login;
     private final RateLimiter limiter;
@@ -79,12 +91,20 @@ public class SessionController {
 
     /** Tells the website whether to ask for a sign-in, and who is signed in. */
     @GetMapping("/session")
+    @Operation(summary = "See whether login is on, and who is signed in", description = """
+            Open to everyone. Call it first: `loginRequired` says whether the other calls need a sign-in.""")
+    @ApiResponse(responseCode = "200", description = "The login state")
     SessionResponse session() {
         return new SessionResponse(login.isOn(), login.canBeSwitched(), CurrentUser.get()
                 .map(u -> new UserResponse(u.username(), u.role().name().toLowerCase(Locale.ROOT))).orElse(null));
     }
 
     @PostMapping("/session")
+    @Operation(summary = "Sign in", description = """
+            Starts a session and sends it as a cookie, which the browser returns with every call. It ends after 30 minutes\nwithout use. At most 5 tries a minute for one user name.""")
+    @ApiResponse(responseCode = "200", description = "Signed in. The answer says who and with which role")
+    @ApiResponse(responseCode = "401", description = "The user name or password is not right (`wrong_sign_in`)")
+    @ApiResponse(responseCode = "409", description = "Login is off, so there is no need to sign in (`login_is_off`)")
     SessionResponse signIn(@Valid @RequestBody SignInRequest body, HttpServletRequest request,
             HttpServletResponse response) {
         if (!login.isOn()) {
@@ -117,6 +137,9 @@ public class SessionController {
     }
 
     @DeleteMapping("/session")
+    @Operation(summary = "Sign out", description = """
+            Ends the session at once. Without a session it does nothing.""")
+    @ApiResponse(responseCode = "204", description = "Signed out. The answer is empty")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void signOut(HttpServletRequest request, HttpServletResponse response) {
         if (CurrentUser.get().isPresent()) {
@@ -126,6 +149,10 @@ public class SessionController {
     }
 
     @PutMapping("/login-setting")
+    @Operation(summary = "Switch login on or off for everyone", description = """
+            While login is off, anyone can switch it on. While it is on, only an admin can switch it off.\nEither way, your own session ends.""")
+    @ApiResponse(responseCode = "200", description = "The new login state")
+    @ApiResponse(responseCode = "409", description = "Login is always on here (`login_always_on`)")
     SessionResponse changeLogin(@Valid @RequestBody LoginSettingRequest body, HttpServletRequest request,
             HttpServletResponse response) {
         login.set(body.required());

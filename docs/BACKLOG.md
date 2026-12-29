@@ -15,8 +15,6 @@ Status: current. Last checked in full: 29 December 2026.
 
 ## Debt
 
-- History, setup and audit screens have no automatic tests of their own
-- A spot's number can be changed in the API but not on the website
-- On a phone, the forms come before the floor plan, so choosing a spot by tapping needs scrolling back up
+- History and audit screens have no automatic tests of their own
 - No code coverage, licence scan or secret scan
-- While login is on, the API documentation page can read but not change, because it does not send the page token
+- Layout setup cannot tell beforehand that a spot has history, so it offers "Delete" and the server refuses

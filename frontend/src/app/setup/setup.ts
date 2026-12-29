@@ -1,4 +1,12 @@
-import { Component, inject, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { Bay, Floor, GarageApi, Spot, messageOf } from '../shared/garage-api';
 import { Toasts } from '../shared/toasts';
 import { NameForm } from './name-form';
@@ -11,181 +19,164 @@ interface FloorSetup extends Floor {
   bays: BaySetup[];
 }
 
-/** The manager's screen for floors, bays and spots. */
+type Kind = 'floor' | 'bay' | 'spot' | 'add-floor' | 'add-bay' | 'add-spot';
+
+/** What the side panel shows, with the record as it now is. */
+type Panel =
+  | { kind: 'add-floor'; title: string }
+  | { kind: 'floor' | 'add-bay'; title: string; floor: FloorSetup }
+  | { kind: 'bay' | 'add-spot'; title: string; bay: BaySetup }
+  | { kind: 'spot'; title: string; spot: Spot };
+
+/** The manager's screen. Choose something on the plan, then change it in the panel beside it. */
 @Component({
   selector: 'app-setup',
   imports: [NameForm],
-  template: `
-    <h1>Layout setup</h1>
-    <p class="soft">
-      Delete from the inside out: spots, then the bay, then the floor. A spot that has been used
-      stays, to protect its history.
-    </p>
-
-    @if (floors(); as list) {
-      @for (floor of list; track floor.id) {
-        <section>
-          <div class="heading">
-            <h2>{{ floor.name }}</h2>
-            <button
-              type="button"
-              [attr.aria-expanded]="renaming() === 'floor' + floor.id"
-              (click)="toggle('floor' + floor.id)"
-            >
-              Rename<span class="hidden"> {{ floor.name }}</span>
-            </button>
-            <button type="button" (click)="removeFloor(floor)">
-              Delete<span class="hidden"> {{ floor.name }}</span>
-            </button>
-          </div>
-          @if (renaming() === 'floor' + floor.id) {
-            <app-name-form
-              label="New name"
-              action="Save"
-              [current]="floor.name"
-              (saved)="renameFloor(floor, $event)"
-            />
-          }
-
-          @for (bay of floor.bays; track bay.id) {
-            <div class="bay">
-              <div class="heading">
-                <h3>{{ bay.name }}</h3>
-                <button
-                  type="button"
-                  [attr.aria-expanded]="renaming() === 'bay' + bay.id"
-                  (click)="toggle('bay' + bay.id)"
-                >
-                  Rename<span class="hidden"> {{ bay.name }} on {{ floor.name }}</span>
-                </button>
-                <button type="button" (click)="removeBay(bay)">
-                  Delete<span class="hidden"> {{ bay.name }} on {{ floor.name }}</span>
-                </button>
-              </div>
-              @if (renaming() === 'bay' + bay.id) {
-                <app-name-form
-                  label="New name"
-                  action="Save"
-                  [current]="bay.name"
-                  (saved)="renameBay(bay, $event)"
-                />
-              }
-              <ul>
-                @for (spot of bay.spots; track spot.id) {
-                  <li>
-                    Spot {{ spot.number }}
-                    <button type="button" (click)="removeSpot(spot)">
-                      Delete<span class="hidden">
-                        spot {{ spot.number }}, {{ bay.name }}, {{ floor.name }}</span
-                      >
-                    </button>
-                  </li>
-                } @empty {
-                  <li>No spots yet.</li>
-                }
-              </ul>
-              <app-name-form
-                [label]="'New spot number in ' + bay.name"
-                action="Add spot"
-                [maxLength]="10"
-                (saved)="addSpot(bay, $event)"
-              />
-            </div>
-          }
-          <app-name-form
-            [label]="'New bay on ' + floor.name"
-            action="Add bay"
-            (saved)="addBay(floor, $event)"
-          />
-        </section>
-      } @empty {
-        <p>There are no floors yet. Add the first one.</p>
-      }
-      <section>
-        <app-name-form label="New floor" action="Add floor" (saved)="addFloor($event)" />
-      </section>
-    } @else if (loadError()) {
-      <p class="message bad" role="alert">{{ loadError() }}</p>
-      <p><button type="button" (click)="load()">Try again</button></p>
-    } @else {
-      <p role="status">Loading the layout.</p>
-    }
-  `,
-  styles: `
-    section {
-      display: grid;
-      gap: 1rem;
-      margin-top: 1.5rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--ink-soft);
-    }
-    .bay {
-      display: grid;
-      gap: 0.5rem;
-      padding-left: clamp(0rem, 3vw, 1.5rem);
-    }
-    .heading {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .heading > :first-child {
-      margin-right: 0.5rem;
-    }
-    ul {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem 1.5rem;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-  `,
+  templateUrl: './setup.html',
+  styleUrls: ['../shared/plan.css', './setup.css'],
 })
 export class Setup {
   private readonly api = inject(GarageApi);
   private readonly toasts = inject(Toasts);
+  private readonly injector = inject(Injector);
+  private readonly page: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected readonly floors = signal<FloorSetup[] | null>(null);
-  protected readonly renaming = signal('');
   protected readonly loadError = signal('');
+  private readonly chosen = signal<{ kind: Kind; id: number } | null>(null);
+
+  /** Empty when nothing is chosen, or when what was chosen no longer exists. */
+  protected readonly panel = computed<Panel | null>(() => {
+    const chosen = this.chosen();
+    if (!chosen) {
+      return null;
+    }
+    const { kind, id } = chosen;
+    const floors = this.floors() ?? [];
+    const bays = floors.flatMap((f) => f.bays);
+    const nameOf = (bay: Bay) => `${floors.find((f) => f.id === bay.floorId)!.name}, ${bay.name}`;
+    switch (kind) {
+      case 'add-floor':
+        return { kind, title: 'Add a floor' };
+      case 'floor':
+      case 'add-bay': {
+        const floor = floors.find((f) => f.id === id);
+        const title = kind === 'floor' ? floor?.name : `Add a bay to ${floor?.name}`;
+        return floor ? { kind, title: title!, floor } : null;
+      }
+      case 'bay':
+      case 'add-spot': {
+        const bay = bays.find((b) => b.id === id);
+        return bay
+          ? { kind, title: kind === 'bay' ? nameOf(bay) : `Add a spot to ${nameOf(bay)}`, bay }
+          : null;
+      }
+      case 'spot': {
+        const spot = bays.flatMap((b) => b.spots).find((s) => s.id === id);
+        return spot
+          ? { kind, title: `${spot.floor}, ${spot.bay}, spot ${spot.number}`, spot }
+          : null;
+      }
+    }
+  });
 
   constructor() {
     void this.load();
   }
 
-  protected toggle(what: string): void {
-    this.renaming.set(this.renaming() === what ? '' : what);
+  protected isChosen(kind: Kind, id: number): boolean {
+    return this.chosen()?.kind === kind && this.chosen()?.id === id;
   }
 
-  protected addFloor = (name: string) => this.act(this.api.addFloor(name), `${name} is added.`);
+  protected choose(kind: Kind, id: number): void {
+    this.toasts.clear();
+    this.open(kind, id);
+  }
+
+  /** Opens the panel and moves there: to the field when adding, otherwise to the title. */
+  private open(kind: Kind, id: number): void {
+    this.chosen.set({ kind, id });
+    this.focus(kind.startsWith('add') ? 'aside input' : 'aside h2');
+  }
+
+  protected close(): void {
+    const { kind, id } = this.chosen()!;
+    this.chosen.set(null);
+    this.focus(`#${kind}-${id}`);
+  }
+
+  protected addFloor = (name: string) =>
+    this.act(this.api.addFloor(name), `${name} is added. Now add its first bay.`, (floor) =>
+      this.open('add-bay', floor.id),
+    );
   protected renameFloor = (f: Floor, name: string) =>
     this.act(this.api.renameFloor(f.id, name), `${f.name} is now ${name}.`);
   protected removeFloor = (f: Floor) =>
-    this.act(this.api.deleteFloor(f.id), `${f.name} is deleted.`);
+    this.act(this.api.deleteFloor(f.id), `${f.name} is deleted.`, () => this.leave('#add-floor-0'));
 
   protected addBay = (f: Floor, name: string) =>
-    this.act(this.api.addBay(f.id, name), `${name} is added to ${f.name}.`);
+    this.act(
+      this.api.addBay(f.id, name),
+      `${name} is added to ${f.name}. Now add its spots.`,
+      (bay) => this.open('add-spot', bay.id),
+    );
   protected renameBay = (b: Bay, name: string) =>
     this.act(this.api.renameBay(b.id, name), `${b.name} is now ${name}.`);
-  protected removeBay = (b: Bay) => this.act(this.api.deleteBay(b.id), `${b.name} is deleted.`);
+  protected removeBay = (b: Bay) =>
+    this.act(this.api.deleteBay(b.id), `${b.name} is deleted.`, () =>
+      this.leave(`#add-bay-${b.floorId}`),
+    );
 
   protected addSpot = (b: Bay, number: string) =>
-    this.act(this.api.addSpot(b.id, number), `Spot ${number} is added to ${b.name}.`);
+    this.act(this.api.addSpot(b.id, number), `Spot ${number} is added to ${b.name}.`, () =>
+      this.focus('aside input'),
+    );
+  protected renameSpot = (s: Spot, number: string) =>
+    this.act(this.api.renameSpot(s.id, number), `Spot ${s.number} is now spot ${number}.`);
   protected removeSpot = (s: Spot) =>
-    this.act(this.api.deleteSpot(s.id), `Spot ${s.number} in ${s.bay} is deleted.`);
+    this.act(this.api.deleteSpot(s.id), `Spot ${s.number} in ${s.bay} is deleted.`, () =>
+      this.leave(`#add-spot-${s.bayId}`),
+    );
 
-  private async act(change: Promise<unknown>, success: string): Promise<void> {
+  /** One more than the highest number in the bay: 8 gives 9, A09 gives A10. */
+  protected nextNumber(bay: BaySetup): string {
+    let highest = { before: '', digits: '0' };
+    for (const { number } of bay.spots) {
+      const [, before, digits] = /^(.*?)(\d+)$/.exec(number) ?? [];
+      if (digits && Number(digits) > Number(highest.digits)) {
+        highest = { before, digits };
+      }
+    }
+    const next = String(Number(highest.digits) + 1).padStart(highest.digits.length, '0');
+    return (highest.before + next).slice(0, 10);
+  }
+
+  private leave(focusOn: string): void {
+    this.chosen.set(null);
+    this.focus(focusOn);
+  }
+
+  private focus(selector: string): void {
+    afterNextRender(() => this.page.querySelector<HTMLElement>(selector)?.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  private async act<T>(
+    change: Promise<T>,
+    success: string,
+    next: (result: T) => void = () => undefined,
+  ): Promise<void> {
     this.toasts.clear();
     try {
-      await change;
-      this.renaming.set('');
+      const result = await change;
+      await this.load();
       this.toasts.done(success);
+      next(result);
     } catch (error) {
       this.toasts.problem(messageOf(error));
+      await this.load();
     }
-    await this.load();
   }
 
   protected async load(): Promise<void> {

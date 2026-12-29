@@ -133,6 +133,20 @@ describe('Garage', () => {
     expect(page.querySelector<HTMLSelectElement>('#spot')!.selectedIndex).toBe(0);
   });
 
+  it('moves to the plate field when a free spot is chosen', async () => {
+    document.body.append(page);
+    await answerLoad([spot(1, 'available')]);
+    stalls()[0].click();
+    await settle();
+    expect(document.activeElement?.id).toBe('plate-in');
+    page.remove();
+  });
+
+  it('says how many spots are free on each floor', async () => {
+    await answerLoad([spot(1, 'available'), spot(2, 'occupied')], [car]);
+    expect(page.querySelector('.floor h2')?.textContent).toContain('1 of 2 available');
+  });
+
   it('explains an empty garage', async () => {
     await answerLoad([]);
     expect(page.textContent).toContain('There are no spots yet');

@@ -28,7 +28,7 @@ The build session is 2 hours, followed by a 1-hour conversation in which the arc
 5. Cars: check in to an available spot, check out, both times recorded **[brief]**
 6. Parking history, searchable by licence plate
 7. Made-up sample data, so the demo starts with a filled garage
-8. Automated tests, API documentation page, health check
+8. Automated tests, API documentation page that describes every call, parameter and field, health check
 9. Login that can be switched on and off for the whole application, with three roles
 10. Audit log while login is on, for the admin
 11. Pop-up messages for results and problems
@@ -61,6 +61,8 @@ Lists are paginated. Every error has one format (RFC 9457 problem details): a st
 ## Journeys
 
 **J1. Set up the garage.** The manager adds a floor, a bay in it and spots in the bay.
+- The page explains how to add, rename and delete before anything is chosen.
+- Floors, bays and spots can be renamed. A renamed spot keeps its status and history.
 - A new spot has a unique ID and is available.
 - The same spot number can exist in two bays, but not twice in one bay.
 - Deleting a floor with bays, or a bay with spots, is refused with a reason.

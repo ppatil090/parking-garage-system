@@ -50,11 +50,15 @@ Entities never leave the service. The JSON shapes are separate records in `Layou
 | `sign-in/`, `audit/` | Sign-in form, audit log |
 | `garage/` | Floor plan, filters, check-in, check-out, status by hand |
 | `history/` | Search and pages of records |
-| `setup/` | Floors, bays and spots |
+| `setup/` | Add, rename and delete floors, bays and spots on the plan |
 
 State is held in Angular signals inside each screen. After each change the garage screen reads the data again, so it always shows what the database holds. Screens do not update by themselves when someone else makes a change.
 
-Changing a spot's number is possible in the API but has no button yet.
+The garage and setup pages share the look of the floor plan in `shared/plan.css`.
+
+## API page
+
+`/api-docs` is made from the code, so it cannot fall behind. The guide at the top and the errors every call shares are in `common/Docs.java`. Each call and parameter is described beside its method in the controllers, and each field in the `*Dtos.java` files. A new one without a description fails `ApiDescriptionTests`.
 
 ## How it would be deployed (Proposal)
 
