@@ -1,5 +1,10 @@
 # Changelog
 
+## Documents only, 29 December 2026
+
+- Product requirements document, `docs/PRD.md`
+- Recorded that the repository stays local (D-019)
+
 ## 0.3.0, 29 December 2026
 
 - Layout setup explains how to add, rename and delete, and works on the floor plan

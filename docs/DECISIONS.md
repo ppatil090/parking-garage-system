@@ -91,9 +91,9 @@ Risk: while login is off, anyone who can reach the app can do everything except 
 ### D-012: Two roles, attendant and admin. Only an admin can change the layout, switch login off or read the audit log
 2026-12-29, Accepted. Decided by: architect, that only an admin changes the layout, which includes renaming spots (was manager and admin), and that the manager role goes (was three roles)
 Why: reason for admin only not given. With that rule, a manager could do no more than an attendant
-How: attendant parks cars, changes a status and searches history. Admin also changes the layout, reads the audit log and has the switch.
+How: attendant parks cars, changes a status and searches history. Admin also changes the layout, reads the audit log and has the switch. Anyone can switch login on, because while it is off nobody is known
 Risk: the person who changes the layout can also switch login off. Both are recorded, and the app cannot change or delete entries.
-Where: `security/SecurityConfig.java`, `db/migration/V3__remove_manager_role.sql`, which turns any other manager into an attendant Anyone can switch login on, because while it is off nobody is known
+Where: `security/SecurityConfig.java`, `db/migration/V3__remove_manager_role.sql`, which turns any other manager into an attendant
 
 ### D-013: Sign-in with a session cookie and our own accounts
 2026-12-29, Accepted with the merge of 0.3.0. Decided by: architect
@@ -135,3 +135,8 @@ Open: which remote, and who can see it (Q7)
 2026-12-29, Accepted. Decided by: architect, when asked where to push
 Why: not given. D-010 says it is only for local use
 Replaces: the push in D-018. D-010 stands, with its risk: no copy exists outside this Mac
+
+### D-020: A product requirements document beside the spec
+2026-12-29, Accepted. Decided by: architect asked for it; its split from the spec is Claude's proposal
+Why: not given
+How: `PRD.md` holds the problem, users, goals, priorities, release plan and questions for the client. `SPEC.md` holds exact behaviour, and wins if they disagree about it

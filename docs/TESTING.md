@@ -15,6 +15,7 @@ Status: current. Last checked in full: 29 December 2026.
 | Layout setup screen | `setup.spec.ts`, 7 tests | Passed |
 | Pages by role, ended session, retries, pop-ups | `session.spec.ts`, 10 tests | Passed |
 | Upgrade of a database already in use | `RemoveManagerRoleTests` for V3: users and history from before are kept. By hand: V2 and V3 on the demo database, nothing else lost | Passed |
+| Speed of reads, one user, 49 spots | By hand, 60 calls each to three lists on the architect's Mac: slowest 95% mark 3.7 ms | Partial, no load test |
 | Known flaws, frontend packages | `npm audit` | Passed, none |
 | Known flaws, 109 Java packages | OSV database, by hand | Passed, none |
 | All journeys in the browser | By hand, in the app's built-in browser | Passed |
@@ -62,6 +63,7 @@ Status: current. Last checked in full: 29 December 2026.
 | `db/migration` | DATABASE |
 | `security`, `audit` | SECURITY_COMPLIANCE, SPEC (roles), ARCHITECTURE |
 | Controllers and `*Dtos.java` | SPEC (API table), ARCHITECTURE |
+| A feature added, removed or given another priority | PRD, SPEC |
 | Services | SPEC (business rules) |
 | `frontend/src` | ARCHITECTURE, DESIGN_SYSTEM |
 | `application.properties` | ARCHITECTURE, SECURITY_COMPLIANCE |

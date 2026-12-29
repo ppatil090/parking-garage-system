@@ -46,4 +46,4 @@ These are made-up users. Their shared password is `app.sample-users.password` in
 | `backend/src/main/java/com/parkinggarage/common` | Error format, paging |
 | `backend/src/main/resources/db/migration` | Database tables and rules |
 | `frontend/src/app` | One folder per screen, and `shared` for API calls |
-| `docs` | Spec, architecture, decisions, security, tests, walkthrough |
+| `docs` | Product requirements (start with `PRD.md`), spec, architecture, decisions, security, tests, walkthrough |

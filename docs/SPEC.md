@@ -2,7 +2,7 @@
 
 Status: Approved (D-009). Login, roles and audit log added at the architect's request (D-011), with details approved at the merge of 0.3.0 (D-012 to D-016). Written 29 December 2026 under App build kit 1.3.
 
-Source: the written brief. Items marked **[brief]** are required by it. Everything else is our proposal.
+Source: the written brief. Items marked **[brief]** are required by it. Everything else is our proposal. Why the product exists, its goals and its priorities are in `PRD.md`.
 
 ## Purpose and users
 
