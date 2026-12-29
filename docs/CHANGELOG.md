@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0, 29 December 2026 (waiting for the architect's approval)
+## 0.3.0, 29 December 2026
 
 - Layout setup explains how to add, rename and delete, and works on the floor plan
 - Spots can be renamed on the website
@@ -8,7 +8,7 @@
 - The garage page shows free spots per floor, marks spots taken by hand, and moves to the right form when a spot is chosen
 - The API page has a guide, and describes every call, parameter, field and error. It also works while login is on
 
-## 0.2.0, 29 December 2026 (waiting for the architect's approval)
+## 0.2.0, 29 December 2026
 
 - Login that can be switched on and off, with attendant, manager and admin roles
 - Audit log for the admin while login is on
@@ -18,7 +18,7 @@
 - Fixed in review: a page stuck on sign-in after login was switched off elsewhere, a database problem at sign-in reported as a wrong sign-in, and request counts reset by a late request
 - Fixed: a wrong filter value was answered with a technical message that repeated the input
 
-## 0.1.0, 29 December 2026 (waiting for the architect's approval)
+## 0.1.0, 29 December 2026
 
 - Floors, bays and spots: add, list, rename, delete, change status
 - Check-in, check-out and parking history

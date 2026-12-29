@@ -1,6 +1,6 @@
 # Security and compliance
 
-Status: Approved with the spec (D-009). Login, roles, audit log and limits added in 0.2.0, waiting for approval. Last checked in full: 29 December 2026.
+Status: Approved with the spec (D-009). Login, roles, audit log and limits added in 0.2.0 and approved with the merge of 0.3.0. Last checked in full: 29 December 2026.
 
 ## What is worth protecting
 

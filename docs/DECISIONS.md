@@ -96,31 +96,37 @@ Risk: the person who changes the layout can also switch login off. Both are reco
 Where: `security/SecurityConfig.java`, `db/migration/V3__remove_manager_role.sql`, which turns any other manager into an attendant Anyone can switch login on, because while it is off nobody is known
 
 ### D-013: Sign-in with a session cookie and our own accounts
-2026-12-29, Proposed. Decided by: waiting for the architect
+2026-12-29, Accepted with the merge of 0.3.0. Decided by: architect
 Why: the app runs on one laptop with no company identity provider. A cookie that scripts cannot read is safer in a browser than a token kept by the page, and signing out ends it at once
 Options considered: JWT tokens, which stay valid after sign-out unless they are tracked; a company provider with OpenID Connect, which is the right choice for production
 Where: `security/`. Passwords are stored as Argon2id. Sessions end after 30 minutes without use
 Risk: sessions live in the server's memory, so a restart signs everyone out and a second copy of the server would need shared sessions
 
 ### D-014: Audit entries are written through an event, in the same transaction as the change
-2026-12-29, Proposed. Decided by: waiting for the architect
+2026-12-29, Accepted with the merge of 0.3.0. Decided by: architect
 Why: the services announce what happened and do not know about auditing. Same transaction means there is never a change without its entry, or an entry without its change
 Options considered: a message broker such as Kafka (event-driven architecture, "not by default" in the standard): one application with one listener has nobody to send messages to. Writing the entry after the commit: a crash in between would lose it
 Where: `audit/AuditTrail.java`
 
 ### D-015: No distributed transactions
-2026-12-29, Proposed. Decided by: waiting for the architect
+2026-12-29, Accepted with the merge of 0.3.0. Decided by: architect
 Why: every change touches one database, so an ordinary transaction already makes it all or nothing. A test proves that a failing audit entry undoes the check-in
 What would change this: a second system in the same step, such as a payment. Then an outbox table with safe repeats comes before a saga or two-phase commit
 
 ### D-016: Reading is retried, changing is not
-2026-12-29, Proposed. Decided by: waiting for the architect
+2026-12-29, Accepted with the merge of 0.3.0. Decided by: architect
 Why: repeating a read is harmless. After a change that gets no answer, only a person can tell whether it should be sent again, so the website says so and shows the current state
 How: up to two more tries, after 0.5 and 1 second, only when the service could not be reached or was busy
 Where: `frontend/src/app/shared/garage-api.ts`
 
 ### D-017: Layout setup works on the floor plan, and spots can be renamed there
-2026-12-29, Accepted for the goal, Proposed for the design. Decided by: architect asked for clearer instructions to add, delete and rename; the design is Claude's proposal
+2026-12-29, Accepted with the merge of 0.3.0. Decided by: architect, who asked for clearer instructions to add, delete and rename; the design was Claude's proposal
 Why: the old page was a long list of the same buttons, and had no way to rename a spot. The plan is the one people know from the garage page
 How: choose a floor, bay or spot, then change it in the panel beside the plan. Dashed outlines add something new. If something cannot be deleted, the panel says why
 Where: `frontend/src/app/setup/`, `frontend/src/app/shared/plan.css`
+
+### D-018: The code is to be pushed to a remote repository
+2026-12-29, Accepted, not done yet. Decided by: architect, with the approval to merge 0.1.0 to 0.3.0 into main
+Why: not given
+Replaces: D-010, once there is a remote. Until then the repository is still only on the architect's Mac
+Open: which remote, and who can see it (Q7)
