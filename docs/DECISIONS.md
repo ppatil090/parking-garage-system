@@ -73,3 +73,9 @@ Where: `~/Library/Java/JavaVirtualMachines/temurin-25.jdk`, `~/.local/share/node
 ### D-009: The spec is approved
 2026-12-29, Accepted. Decided by: architect
 Accepts: the nine assumptions in `SPEC.md` and decisions D-004 to D-007
+
+### D-010: The repository stays on the architect's Mac and is never pushed
+2026-12-29, Accepted. Decided by: architect
+Why: it is only for local use
+Where: `~/Desktop/parking-garage`, with no remote
+Risk: no copy exists outside this Mac
