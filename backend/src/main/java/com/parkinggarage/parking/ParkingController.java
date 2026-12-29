@@ -5,7 +5,6 @@ import com.parkinggarage.audit.AuditNotice;
 import com.parkinggarage.common.Docs;
 import com.parkinggarage.common.PageResponse;
 import com.parkinggarage.parking.ParkingDtos.CheckInRequest;
-import com.parkinggarage.parking.ParkingDtos.CheckOutRequest;
 import com.parkinggarage.parking.ParkingDtos.ParkingRecordResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -44,15 +43,6 @@ public class ParkingController {
     @ResponseStatus(HttpStatus.CREATED)
     ParkingRecordResponse checkIn(@Valid @RequestBody CheckInRequest body) {
         return parking.checkIn(body.licensePlate(), body.spotId());
-    }
-
-    @PostMapping("/check-outs")
-    @Operation(summary = "Check a car out", description = """
-            Only the plate is needed, because a car can be in one spot at a time. The server records the time and frees the spot.""")
-    @ApiResponse(responseCode = "200", description = "The parking record, now with its check-out time")
-    @ApiResponse(responseCode = "404", description = "No car with this plate is parked here (`car_not_parked`)")
-    ParkingRecordResponse checkOut(@Valid @RequestBody CheckOutRequest body) {
-        return parking.checkOut(body.licensePlate());
     }
 
     @GetMapping("/parking-records")

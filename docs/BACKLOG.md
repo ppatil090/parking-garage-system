@@ -10,11 +10,14 @@ Status: current. Last checked in full: 29 December 2026.
 - GitHub with protected main branch and automatic checks
 - Automatic deletion: parking records after 90 days, audit entries after 1 year
 - Shared store for sessions and request counts, before a second server
-- Several garages, live updates, reservations, pricing
+- Several garages, live updates, reservations
 - Automatic spot assignment
+- A real payment provider, refunds, receipts and tax, and prices changed on the website
+- A way to settle an unconfirmed payment whose car has already left
 
 ## Debt
 
+- Colours are written in both `styles.css` and `ant.less`
 - History and audit screens have no automatic tests of their own
 - No code coverage, licence scan or secret scan
 - Layout setup cannot tell beforehand that a spot has history, so it offers "Delete" and the server refuses

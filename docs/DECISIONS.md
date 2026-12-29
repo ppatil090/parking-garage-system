@@ -109,7 +109,7 @@ Options considered: a message broker such as Kafka (event-driven architecture, "
 Where: `audit/AuditTrail.java`
 
 ### D-015: No distributed transactions
-2026-12-29, Accepted with the merge of 0.3.0. Decided by: architect
+2026-12-29, Partly replaced by D-022, once that is approved: check-out with a payment is three steps. Everything else stays one transaction. Accepted with the merge of 0.3.0. Decided by: architect
 Why: every change touches one database, so an ordinary transaction already makes it all or nothing. A test proves that a failing audit entry undoes the check-in
 What would change this: a second system in the same step, such as a payment. Then an outbox table with safe repeats comes before a saga or two-phase commit
 
@@ -123,7 +123,7 @@ Where: `frontend/src/app/shared/garage-api.ts`
 2026-12-29, Accepted with the merge of 0.3.0. Decided by: architect, who asked for clearer instructions to add, delete and rename; the design was Claude's proposal
 Why: the old page was a long list of the same buttons, and had no way to rename a spot. The plan is the one people know from the garage page
 How: choose a floor, bay or spot, then change it in the panel beside the plan. Dashed outlines add something new. If something cannot be deleted, the panel says why
-Where: `frontend/src/app/setup/`, `frontend/src/app/shared/plan.css`
+Where: `frontend/src/app/setup/`. The shared look moved from `shared/plan.css` to `frontend/src/styles.css` (D-024)
 
 ### D-018: The code is to be pushed to a remote repository
 2026-12-29, Partly replaced by D-019. The approval to merge 0.1.0 to 0.3.0 into main stands; the push was never done. Decided by: architect
@@ -140,3 +140,32 @@ Replaces: the push in D-018. D-010 stands, with its risk: no copy exists outside
 2026-12-29, Accepted, with the content of `PRD.md`. Decided by: architect; its split from the spec was Claude's proposal
 Why: not given
 How: `PRD.md` holds the problem, users, goals, priorities, release plan and questions for the client. `SPEC.md` holds exact behaviour, and wins if they disagree about it
+
+### D-021: Drivers pay at check-out, and payments can be switched off
+2026-12-29, Accepted. Decided by: architect. Payments were out of scope in the spec and the PRD until now
+Why: not given
+How: the first 15 minutes are free. After that ₹50 for each started hour, counted from check-in, and at most ₹400 for each 24 hours. The amounts are settings (proposal). A declined payment leaves the car checked in. Payments are off at first, so check-out works as the brief describes. While login is on, only an admin can switch them
+Options considered: a price per hour without a limit; one flat price; paying before check-out, as at a pay station; paying at check-in; payments always on
+Where: `payment/`, `app.payment.*` in `application.properties`
+
+### D-022: A payment is saved before the gateway is called, and is repeated with the same key
+2026-12-29, Proposed. Decided by: waiting for the architect
+Why: the gateway and our database cannot change in one transaction. Without this, a lost answer could charge a driver twice, or let a car out unpaid
+How: (1) save the payment as pending, with its own key; (2) call the gateway, with no database transaction open; (3) save the result and free the spot together. If the answer is lost, the next check-out sends the same key, and the gateway answers with the first result. A unique database rule allows one pending or approved payment for each stay
+Replaces: D-015 in part. There is still no distributed transaction, but there is now a second system. D-015 suggested an outbox: the pending payment does that work, and the attendant's next try takes the place of a background job
+Risk: if the gateway stays away, cars that owe money cannot be checked out. An admin can then switch payments off, and the pending payment stays on the list to be settled by hand
+Where: `payment/CheckOut.java`, `payment/Payments.java`, `db/migration/V4__add_payments.sql`
+
+### D-023: A dummy payment gateway, with named test cards only
+2026-12-29, Accepted for the dummy gateway, Proposed for the test cards. Decided by: architect asked for a dummy gateway
+Why: no money may move in this version, and a field for card numbers would invite real ones. Handling card numbers brings the card industry's security rules (PCI DSS)
+How: the website offers three test cards: approved, declined, and no answer the first time. The API refuses anything else. A real gateway takes the place of one class, and its own page would collect the card
+Where: `payment/PaymentGateway.java`, `payment/DummyGateway.java`
+
+### D-024: Ant Design for components and icons, Tailwind for CSS
+2026-12-29, Accepted. Decided by: architect
+Why: not given
+How: NG-ZORRO 22.2.1, the Angular edition of Ant Design, with its icons, and Tailwind 4.3.5. Both are MIT and support Angular 22. The garage colours and sign lettering stay as the theme of both (proposal). Less, a build tool (Apache 2.0), is needed to colour Ant. Only the Ant parts in use are loaded: 25 KB of styles instead of about 65
+Exceptions (proposal): Ant's drop-down menu and switch do not tell screen readers what they are, which breaks our accessibility target. The browser's own menu and our own switch are used instead, with Ant's look
+Replaces: the hand-written styles and controls described in DESIGN_SYSTEM
+Where: `frontend/src/ant.less`, `frontend/src/styles.css`, `frontend/src/app/shared/icons.ts`

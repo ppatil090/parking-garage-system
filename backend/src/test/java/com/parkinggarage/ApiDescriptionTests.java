@@ -25,7 +25,7 @@ class ApiDescriptionTests extends ApiTest {
         for (JsonNode tag : api.path("tags")) {
             need(missing, tag, "description", "group " + tag.path("name").asString());
         }
-        assertThat(api.path("tags").size()).isEqualTo(4);
+        assertThat(api.path("tags").size()).isEqualTo(5);
 
         int calls = 0;
         for (Map.Entry<String, JsonNode> path : api.path("paths").properties()) {
@@ -55,7 +55,7 @@ class ApiDescriptionTests extends ApiTest {
                 }
             }
         }
-        assertThat(calls).isEqualTo(21);
+        assertThat(calls).isEqualTo(24);
 
         for (Map.Entry<String, JsonNode> shape : api.at("/components/schemas").properties()) {
             for (Map.Entry<String, JsonNode> field : shape.getValue().path("properties").properties()) {

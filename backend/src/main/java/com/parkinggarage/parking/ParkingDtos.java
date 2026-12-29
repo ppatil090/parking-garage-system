@@ -23,16 +23,6 @@ public final class ParkingDtos {
         }
     }
 
-    public record CheckOutRequest(
-            @Schema(description = "Licence plate, 2 to 12 letters and digits. Capitals, spaces and hyphens do not matter. Use made-up plates only", example = "TEST 12-AB")
-            @NotNull(message = LicensePlate.HELP)
-            @Pattern(regexp = LicensePlate.VALID, message = LicensePlate.HELP) String licensePlate) {
-
-        public CheckOutRequest {
-            licensePlate = LicensePlate.normalise(licensePlate);
-        }
-    }
-
     /** checkedOutAt is null while the car is still parked. */
     public record ParkingRecordResponse(
             @Schema(description = "Unique ID of this stay", example = "12") Long id,
@@ -42,7 +32,7 @@ public final class ParkingDtos {
             @Schema(description = "When the car came in, in UTC", example = "2026-12-29T09:30:00Z") Instant checkedInAt,
             @Schema(description = "When the car left, in UTC. Empty (null) while it is parked") Instant checkedOutAt) {
 
-        static ParkingRecordResponse of(ParkingRecord r) {
+        public static ParkingRecordResponse of(ParkingRecord r) {
             Spot spot = r.getSpot();
             return new ParkingRecordResponse(r.getId(), r.getLicensePlate(), spot.getId(), spot.label(),
                     r.getCheckedInAt(), r.getCheckedOutAt());

@@ -1,12 +1,13 @@
 # Security and compliance
 
-Status: Approved with the spec (D-009). Login, roles, audit log and limits added in 0.2.0 and approved with the merge of 0.3.0. Last checked in full: 29 December 2026.
+Status: Approved with the spec (D-009). Login, roles, audit log and limits added in 0.2.0 and approved with the merge of 0.3.0. Payments added in 0.4.0, waiting for approval. Last checked in full: 29 December 2026.
 
 ## What is worth protecting
 
 1. **Licence plates with times.** They show where a person was and when.
 2. **Correct occupancy.** Wrong data sends drivers to full spots or loses a car.
-3. **Availability.** If the app stops, the entrance stops.
+3. **Payments.** The right amount, once, and only with the car's check-out.
+4. **Availability.** If the app stops, the entrance stops.
 
 ## Threats
 
@@ -22,6 +23,10 @@ Status: Approved with the spec (D-009). Login, roles, audit log and limits added
 | Someone switches login off | Only an admin can, and it is recorded | `app.login.always-on=true` | None |
 | A stranger switches login on | Possible while it is off. It locks people out until they sign in | Same setting | None |
 | Someone changes the audit log | The app can only add and read entries | A database user without rights to change it, and a copy elsewhere | A database administrator |
+| A driver is charged twice, by a double click, a retry or a lost answer | One key for each payment, and a unique database rule (D-022) | Same, with the provider's own support for such keys | A provider that ignores the key |
+| Someone sends a lower amount | The server works out the price and refuses any other amount | Same | None known |
+| An attendant lets a car out without payment | Refused while payments are on. Only an admin can switch them off, and it is recorded while login is on | Login always on | An admin acting alone |
+| Someone enters a real card number | There is no field for it. The API accepts three test names, and neither stores nor repeats anything else | The provider's own page collects the card, so numbers never reach us | Low |
 | Two people take one spot | Unique database rules (D-006) | Same | None known |
 | A flood of requests | 300 a minute per person or address | Shared counter for several servers, firewall, DDoS protection from hosting | Large attacks |
 | Plates leak through logs | Plates are not logged. Current limit: a plate search puts the plate in the web address, so access logs leave out the query | Search by POST, or redaction at the hosting provider | Low |
@@ -33,8 +38,8 @@ Status: Approved with the spec (D-009). Login, roles, audit log and limits added
 | Defence | Where | Checked |
 | --- | --- | --- |
 | Reachable from this computer only | `application.properties`, `server.address` | By hand |
-| Input rules | `LayoutDtos.java`, `ParkingDtos.java` | Tests |
-| No raw input in queries | Repositories and `LoginSwitch.java` use named values only | Tests with three attacks, and by reading |
+| Input rules | `LayoutDtos.java`, `ParkingDtos.java`, `PaymentDtos.java` | Tests |
+| No raw input in queries | Repositories, `LoginSwitch.java` and `PaymentSwitch.java` use named values only | Tests with three attacks, and by reading |
 | Role checked on every call; a call without a rule needs an admin | `security/SecurityConfig.java` | Tests go through every call and role |
 | Passwords stored as Argon2id | `SecurityConfig.passwords` | By reading |
 | New session at sign-in; cookie hidden from scripts | `SecurityConfig.atSignIn`, `application.properties` | Test over real HTTP |
@@ -44,6 +49,8 @@ Status: Approved with the spec (D-009). Login, roles, audit log and limits added
 | Who did what | `audit/AuditTrail.java` | Tests |
 | Names shown as text; only our own scripts run | Angular templates; policy in `frontend/src/index.html` | By reading |
 | Other websites refused | No cross-site headers; JSON only (415 otherwise) | By hand |
+| Safe repeats and one charge per stay | `payment/CheckOut.java`, `V4__add_payments.sql` | Tests, also with the protection removed |
+| Only test cards accepted | `payment/PaymentDtos.java` | Tests with card-like numbers |
 | Plates kept out of logs | `application.properties`, `logging.level.org.hibernate.orm.jdbc.error` | Tests |
 | Lists limited to 500 rows | `PageResponse.java` | By hand |
 
@@ -59,4 +66,4 @@ Target: OWASP ASVS Level 2.
 
 ## Laws, for legal to confirm
 
-None apply to made-up data. With real plates, privacy law depends on the country, for example the DPDP Act in India, GDPR in the EU, and state privacy laws in the US `(unverified)`.
+None apply to made-up data. The card industry's rules (PCI DSS) do not apply either, because no card data exists. They will with a real gateway, and least if the provider's page collects the card. With real plates, privacy law depends on the country, for example the DPDP Act in India, GDPR in the EU, and state privacy laws in the US `(unverified)`.

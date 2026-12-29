@@ -54,6 +54,7 @@ public class SecurityConfig {
 
                 // Without login nobody is known, so the audit log stays closed even while login is off.
                 .requestMatchers(API + "/audit-events").hasRole(Role.ADMIN.name())
+                .requestMatchers(PUT, API + "/payment-setting").access(needs(login, Role.ADMIN))
                 .requestMatchers(PUT, API + "/login-setting").access(needs(login, Role.ADMIN))
 
                 .requestMatchers(POST, API + "/floors/**", API + "/bays/**").access(needs(login, Role.ADMIN))

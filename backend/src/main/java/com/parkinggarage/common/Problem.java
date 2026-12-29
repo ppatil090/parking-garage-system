@@ -11,7 +11,8 @@ record Problem(
         @Schema(description = "What went wrong, in words you can show to a person",
                 example = "Level 1, Bay A, spot 3 is occupied. Choose another spot.") String detail,
         @Schema(description = "Fixed name of the problem, for programs", example = "spot_occupied") String code,
-        @Schema(description = "Only for wrong input: each field at fault") List<Field> errors) {
+        @Schema(description = "Only for wrong input: each field at fault") List<Field> errors,
+        @Schema(description = "Only for payments: the amount due, in paise (100 paise = 1 rupee)") Long amountPaise) {
 
     record Field(
             @Schema(description = "Name of the field", example = "licensePlate") String field,

@@ -48,8 +48,14 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(ApiException.class)
-    ProblemDetail refused(ApiException e) {
-        return problem(e.status(), e.code(), e.getMessage());
+    ResponseEntity<ProblemDetail> refused(ApiException e) {
+        ProblemDetail body = problem(e.status(), e.code(), e.getMessage());
+        e.details().forEach(body::setProperty);
+        var answer = ResponseEntity.status(e.status());
+        if (e.status() == HttpStatus.SERVICE_UNAVAILABLE) {
+            answer.header(HttpHeaders.RETRY_AFTER, "2");
+        }
+        return answer.body(body);
     }
 
     /** Two people acted at the same moment. The database let one through and stopped this one. */

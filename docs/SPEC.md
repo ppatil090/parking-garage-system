@@ -1,6 +1,6 @@
 # Specification: Parking Garage Management System
 
-Status: Approved (D-009). Login, roles and audit log added at the architect's request (D-011), with details approved at the merge of 0.3.0 (D-012 to D-016). Written 29 December 2026 under App build kit 1.3.
+Status: Approved (D-009). Login, roles and audit log added at the architect's request (D-011), with details approved at the merge of 0.3.0 (D-012 to D-016). Payments added at the architect's request (D-021); D-022 and D-023 wait for approval. Written 29 December 2026 under App build kit 1.3.
 
 Source: the written brief. Items marked **[brief]** are required by it. Everything else is our proposal. Why the product exists, its goals and its priorities are in `PRD.md`.
 
@@ -8,8 +8,8 @@ Source: the written brief. Items marked **[brief]** are required by it. Everythi
 
 A garage owner needs to manage parking spots and track cars as they enter and leave **[brief]**.
 
-- **Attendant:** checks cars in and out, and sees what is free.
-- **Admin:** sets up floors, bays and spots, switches login on and off, and reads the audit log.
+- **Attendant:** checks cars in and out, takes payments, and sees what is free.
+- **Admin:** sets up floors, bays and spots, switches login and payments on and off, and reads the audit log.
 - **Other internal systems:** will call the API later **[brief]**. Not connected in this version.
 
 Business type: B2B, one client with one garage `(inferred)`.
@@ -31,8 +31,9 @@ The build session is 2 hours, followed by a 1-hour conversation in which the arc
 9. Login that can be switched on and off for the whole application, with two roles
 10. Audit log while login is on, for the admin
 11. Pop-up messages for results and problems
+12. Payment at check-out through a dummy gateway, which can be switched on and off. Off at first
 
-**Out of scope:** adding users, changing passwords and two-factor sign-in, payments and pricing, reservations, several garages, vehicle or spot types, number plate cameras, live screen updates, hosting. How we would add hosting is written down for the conversation.
+**Out of scope:** adding users, changing passwords and two-factor sign-in, real money and real cards, refunds, receipts, tax, changing prices on the website, reservations, several garages, vehicle or spot types, number plate cameras, live screen updates, hosting. How we would add hosting is written down for the conversation.
 
 **API** (all under `/api/v1`)
 
@@ -48,7 +49,9 @@ The build session is 2 hours, followed by a 1-hour conversation in which the arc
 | PATCH `/spots/{id}` | Change number or status | 409 a car is parked there |
 | DELETE `/spots/{id}` | Delete | 409 occupied, or has parking history |
 | POST `/check-ins` | Park a car: plate and spot ID | 409 spot taken, or car already parked |
-| POST `/check-outs` | Release a car by plate | 404 car is not parked here |
+| POST `/check-outs` | Release a car by plate, with a payment if one is due | 404 car is not parked here, 402 amount due or card declined, 503 payment not confirmed |
+| GET, PUT `/payment-setting` | Prices, and whether payments are on. Switch them | 403 not an admin |
+| GET `/payments?status=` | Payments, newest first | |
 | GET `/parking-records?plate=&active=` | Current and past parking | |
 | GET, POST, DELETE `/session` | Who is signed in and whether login is on, sign in, sign out | 401 wrong name or password, 409 login is off |
 | PUT `/login-setting` | Switch login on or off | 403 not an admin, 409 login is always on here |
@@ -96,12 +99,22 @@ Lists are paginated. Every error has one format (RFC 9457 problem details): a st
 - No entry holds a licence plate or a password.
 - A change whose entry cannot be written does not happen.
 
+**J8. Pay at check-out.** The admin (anyone while login is off) switches payments on. The attendant checks a car out.
+- With payments off, check-out works exactly as in J4.
+- A stay of up to 15 minutes leaves at once, without payment.
+- Otherwise the amount is shown, and the car stays checked in until it is paid.
+- An approved payment checks the car out in the same step.
+- A declined payment charges nothing. The car stays, and another card can be tried.
+- If another hour starts before paying, the new amount is shown first. Nobody pays an amount they did not see.
+- If the gateway does not answer, the car stays. Trying again never charges twice, even with several tries at once.
+- The Payments page lists every payment with its amount and status.
+
 ## Business rules
 
 | Role | May do |
 | --- | --- |
-| Attendant | See the garage, check in and out, change a spot's status, search history |
-| Admin | Also add, rename and delete floors, bays and spots, read the audit log and switch login off |
+| Attendant | See the garage, check in and out, take payments and see the list, change a spot's status, search history |
+| Admin | Also add, rename and delete floors, bays and spots, read the audit log, switch payments on and off, and switch login off |
 
 | Status | Meaning | Who changes it |
 | --- | --- | --- |
@@ -109,13 +122,19 @@ Lists are paginated. Every error has one format (RFC 9457 problem details): a st
 | Spot: occupied | Holds a car, or was marked by hand | Check-in, or by hand |
 | Record: active | Checked in, no check-out time | Check-in |
 | Record: closed | Has a check-out time | Check-out. Never reopened |
+| Payment: pending | Sent to the gateway, no answer saved yet. Shown as "Not confirmed" | Paying at check-out |
+| Payment: approved | Charged, and the car is out. Shown as "Paid" | The gateway's answer. Final |
+| Payment: declined | Nothing charged | The gateway's answer. Final |
 
 - One spot holds one car. One car is in one spot. The database enforces both, not only the code.
 - Plates are saved in capitals without spaces or hyphens, so "ab 12-cd" and "AB12CD" are the same car. 2 to 12 letters and digits.
 - The server sets all times, in UTC. The screen shows local time.
 - A check-in or check-out changes the spot and the record together, or not at all.
 - A spot with history cannot be deleted, so records never point at nothing.
-- **Cancellation:** a wrong check-in is corrected by checking out. **Refunds:** not applicable, no money is taken.
+- **Cancellation:** a wrong check-in is corrected by checking out. **Refunds:** not built, because no real money is taken. Needed before a real gateway.
+- **Price:** free up to 15 minutes. After that ₹50 for each started hour, counted from check-in, and at most ₹400 for each 24 hours. Example: 2 hours 30 minutes costs ₹150; 24 hours and 1 minute costs ₹450. The server works it out; the amount sent by the website is only compared.
+- One stay has at most one pending or approved payment. The database enforces it.
+- With payments off, a pending payment does not hold the car. It stays on the list.
 
 ## Targets
 
@@ -136,6 +155,7 @@ Lists are paginated. Every error has one format (RFC 9457 problem details): a st
 | Bay | ID, floor, name | Low | Until deleted | Same |
 | Spot | **Spot ID, floor, bay, spot number, status** [brief] | Low | Until deleted | Same |
 | Parking record | ID, **licence plate, assigned spot ID, check-in time** [brief], check-out time [brief] | **Personal.** A plate with times shows a person's movements | Proposal: 90 days after check-out. Automatic deletion is not in the exercise | Same. Signed-in people only, while login is on |
+| Payment | Parking record, amount, test card name, status, times, key for safe repeats | **Personal** through the parking record. No card data exists | Proposal: as long as tax law asks, to be confirmed. No automatic deletion yet | Attendant and admin |
 | User | User name, password hash, role | **Personal.** The password itself is never stored | Until deleted | Nobody, through the app |
 | Audit entry | Time, user name, role, action, which record | **Personal:** what staff did | Proposal: 1 year. No automatic deletion yet | Admin |
 
@@ -151,11 +171,12 @@ Only made-up plates are used in this version.
 | Notifications, feature flags, analytics module, language support | Later |
 | Customer separation, team management | Later, if there is more than one client |
 | Customer API | Needed now. Service accounts for other systems come later |
-| Payments, file uploads, B2C blocks | Not applicable |
+| Payments | Built with a dummy gateway, switchable (D-021 to D-023) |
+| File uploads, B2C blocks | Not applicable |
 
 **Level 3 trigger met:** people compete for the same spot. The standard suggests pessimistic locking. We propose unique rules in the database instead, because they give the same guarantee with less to go wrong. See D-006.
 
-**Event-driven architecture and distributed transactions** are on the standard's "not by default" list. The audit log uses events inside the application (D-014). One database needs no distributed transaction (D-015).
+**Event-driven architecture and distributed transactions** are on the standard's "not by default" list. The audit log uses events inside the application (D-014). One database needs no distributed transaction (D-015). Payment adds a second system: it is saved before the gateway is called and repeated with the same key (D-022).
 
 ## Analytics
 
@@ -171,6 +192,7 @@ Chosen by the architect on 29 December 2026 (D-003).
 | API documentation | springdoc OpenAPI, with a page to try each call | 3.2.1 |
 | Database | H2 in a local file now, PostgreSQL in production. Flyway runs numbered changes | From Spring Boot |
 | Frontend | Angular with TypeScript | Angular 22.3.4, Node 26.15.1, TypeScript 6.0.3 |
+| Look | Ant Design (NG-ZORRO) for components and icons, Tailwind for CSS (D-024) | 22.2.1, 4.3.5 |
 | Tests | JUnit for the backend, Vitest for the frontend | From Spring Boot, 5.1.2 |
 
 Exact versions are in `backend/pom.xml` and `frontend/package-lock.json`.

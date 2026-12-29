@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0, waiting for approval
+
+- Payment at check-out through a dummy gateway, with three test cards. It can be switched on and off, and is off at first
+- Prices: 15 minutes free, then ₹50 for each started hour, at most ₹400 for each 24 hours
+- Payments page with prices, the switch and every payment
+- Nobody is charged twice, also when the gateway's answer is lost
+- New look of controls and icons: Ant Design, with Tailwind for the styles. The garage colours stay
+- Pop-ups moved to the bottom left, where they cover no buttons
+
 ## Documents only, 29 December 2026
 
 - Product requirements document, `docs/PRD.md`

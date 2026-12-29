@@ -34,6 +34,9 @@ class LoginApiTests extends ApiTest {
     /** The lowest role for each call. A new call without a line here fails the test below. */
     private static final Map<String, Role> LOWEST_ROLE = Map.ofEntries(
             Map.entry("GET /api/v1/floors", Role.ATTENDANT),
+            Map.entry("GET /api/v1/payments", Role.ATTENDANT),
+            Map.entry("GET /api/v1/payment-setting", Role.ATTENDANT),
+            Map.entry("PUT /api/v1/payment-setting", Role.ADMIN),
             Map.entry("GET /api/v1/floors/{id}/bays", Role.ATTENDANT),
             Map.entry("GET /api/v1/spots", Role.ATTENDANT),
             Map.entry("GET /api/v1/spots/{id}", Role.ATTENDANT),
@@ -184,6 +187,29 @@ class LoginApiTests extends ApiTest {
         assertThat(log).contains("car_checked_in").doesNotContain(plate);
         as(Role.ADMIN, HttpMethod.GET, "/api/v1/audit-events?action=car_checked_in&username=nobody", null)
                 .andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void theAuditLogRecordsPaymentsButNeverThePlateOrTheCard() throws Exception {
+        long spot = asSetup(this::newSpot);
+        String plate = newPlate();
+        String car = "{\"licensePlate\":\"%s\",\"spotId\":%d}".formatted(plate, spot);
+        as(Role.ATTENDANT, HttpMethod.POST, "/api/v1/check-ins", car).andExpect(status().isCreated());
+        db.sql("UPDATE parking_record SET checked_in_at = DATEADD('MINUTE', -30, checked_in_at) WHERE active_plate = ?")
+                .param(plate).update();
+        as(Role.ADMIN, HttpMethod.PUT, "/api/v1/payment-setting", "{\"required\":true}").andExpect(status().isOk());
+        assertThat(lastAudit()).containsEntry("ACTION", "PAYMENTS_SWITCHED_ON").containsEntry("USERNAME", "admin");
+        try {
+            as(Role.ATTENDANT, HttpMethod.POST, "/api/v1/check-outs", """
+                    {"licensePlate":"%s","payment":{"method":"test_approved","amountPaise":5000}}""".formatted(plate))
+                    .andExpect(status().isOk());
+            var entry = db.sql("SELECT * FROM audit_event WHERE action = 'PAYMENT_TAKEN'").query().singleRow();
+            assertThat(entry).containsEntry("USERNAME", "attendant");
+            assertThat(entry.get("SUBJECT").toString()).startsWith("₹50, parking record ")
+                    .doesNotContain(plate, "test_approved");
+        } finally {
+            db.sql("UPDATE payment_setting SET payment_required = FALSE").update();
+        }
     }
 
     /** One transaction: a change whose audit entry cannot be written does not happen. */

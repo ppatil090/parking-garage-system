@@ -1,6 +1,6 @@
 # Product requirements: Parking Garage Management System
 
-Status: Approved by the architect (D-020). Items marked (proposal) still need the client's answer. Describes version 0.3.0. Last checked in full against the code and tests: 29 December 2026.
+Status: Approved by the architect (D-020). Items marked (proposal) still need the client's answer. Describes version 0.4.0; the payment parts (R18 to R20) and the changes that follow from them wait for approval. Last checked in full against the code and tests: 29 December 2026.
 
 This document says **why** the product exists, **what** it must do and **how we know it works**. The exact behaviour, with acceptance criteria for each journey, is in `SPEC.md`. If the two disagree about behaviour, `SPEC.md` wins.
 
@@ -14,7 +14,7 @@ Where a statement comes from:
 
 The client owns a parking garage and needs a web API and a website to manage its spots and to track cars as they come and go **[brief]**.
 
-Version 0.3.0 does everything the brief requires. It also adds history, optional sign-in with two roles, and an audit log. It runs on one computer with made-up data, and it is **not ready for real use**: section 8 lists what must come first.
+Version 0.4.0 does everything the brief requires. It also adds history, optional sign-in with two roles, an audit log, and optional payment at check-out through a dummy gateway. It runs on one computer with made-up data, and it is **not ready for real use**: section 8 lists what must come first.
 
 ## 2. The problem
 
@@ -31,10 +31,10 @@ The brief states the need but not the pain behind it, so this table is a (propos
 
 | User | Wants to | Status |
 | --- | --- | --- |
-| **Attendant** | Find a free spot, check cars in and out, find a car | Served |
+| **Attendant** | Find a free spot, check cars in and out, take payment, find a car | Served |
 | **Admin** | Set up the garage, see who did what, control sign-in | Served |
 | **Other internal systems** | Read and change the same data through the API **[brief]** | API ready and documented. Secure access comes later |
-| **Driver** | Park without delay | Not a user of this product. Benefits from the attendant's speed |
+| **Driver** | Park without delay, pay the right amount once | Not a user of this product. Pays through the attendant |
 
 ## 4. Goals and how we measure them
 
@@ -45,7 +45,7 @@ The brief states the need but not the pain behind it, so this table is a (propos
 | G1 | Occupancy is always right | No spot ever holds two cars, and no car two spots, even at the same moment | Passed: simultaneous check-ins, exactly one wins every time |
 | G2 | The API and the website both cover the whole brief | Every **[brief]** requirement in section 6 works in both | Passed |
 | G3 | It feels immediate | 95% of API answers within 500 ms | Partial: 4 ms for reads, one user, 49 spots, on the architect's Mac. Not tested under load |
-| G4 | Pages stay light | Under 250 KB of compressed script | Passed: 93 KB |
+| G4 | Pages stay light | Under 250 KB of compressed script | Passed: 141 KB on the garage page, at most 196 KB elsewhere |
 | G5 | Everyone can use it | No WCAG A or AA failure found by an automatic scan, and usable on a phone | Passed. Not tested with a screen reader |
 
 **Measures once it is in real use** (proposal). The client must confirm them, and today's figures must be known first.
@@ -60,7 +60,8 @@ The brief states the need but not the pain behind it, so this table is a (propos
 
 These are choices, not oversights. Each can come later if the client needs it.
 
-- Payments, prices and reservations
+- Real money: a real payment provider, refunds, receipts, tax, and prices changed on the website
+- Reservations
 - More than one garage
 - Types of spot or vehicle, such as electric or disabled parking
 - Number plate cameras and barriers
@@ -107,6 +108,14 @@ These are choices, not oversights. Each can come later if the client needs it.
 | R14 | While it is on, attendants run the garage day to day. Only admins change the layout, read the audit log and switch sign-in off | Should [architect, D-012] | `everyCallAsksForASignInAndTheRightRole` |
 | R15 | While it is on, record who did what, without any licence plate | Should [architect] | `theAuditLogSaysWhoDidWhatButNeverThePlate` |
 
+### Payment
+
+| # | Requirement | Priority | Proof |
+| --- | --- | --- | --- |
+| R18 | Drivers pay at check-out: 15 minutes free, then ₹50 for each started hour, at most ₹400 a day. A declined payment keeps the car checked in | Should [architect, D-021] | `everyStartedHourCostsUpToTheDailyLimit`, `anApprovedPaymentChecksTheCarOut`, `aDeclinedPaymentChangesNothingAndAnotherCardWorks` |
+| R19 | Payment can be switched on or off. Off at first, because the brief asks for none. While sign-in is on, only an admin can switch it | Should [architect, D-021] | `withPaymentsOffCheckOutIsFree`, `everyCallAsksForASignInAndTheRightRole` |
+| R20 | Nobody is charged twice, or an amount they did not see | Should (proposal, D-022) | `payingManyTimesAtOnceChargesOnce`, `aLostAnswerIsAskedForAgainWithTheSameKey`, `aPriceThatHasGoneUpIsShownBeforeAnythingIsCharged` |
+
 ### For other systems
 
 | # | Requirement | Priority | Proof |
@@ -134,8 +143,8 @@ Details: `SPEC.md` (targets), `SECURITY_COMPLIANCE.md` (threats and defences), `
 
 | Stage | What it means | Contents |
 | --- | --- | --- |
-| **Now: 0.3.0** | Demonstration on one computer, made-up data | Sections 6 and 7 |
-| **Next: real use in one garage** (proposal) | Real plates and real staff. All of it is needed first | Sign-in always on, through the company's own accounts with two-factor. A way to manage users. PostgreSQL, hosting, backups and a tested restore. Automatic deletion of old records. Legal advice on licence plates. Independent security test |
+| **Now: 0.4.0** | Demonstration on one computer, made-up data | Sections 6 and 7 |
+| **Next: real use in one garage** (proposal) | Real plates and real staff. All of it is needed first | Sign-in always on, through the company's own accounts with two-factor. A way to manage users. PostgreSQL, hosting, backups and a tested restore. Automatic deletion of old records. Legal advice on licence plates. Independent security test. If drivers pay: a real provider, refunds, receipts and tax advice |
 | **Then: connected systems** (proposal) | Other internal systems use the API | A separate account with narrow rights for each system. Agreed limits and notice of changes |
 | **Later, if needed** (proposal) | Growth | Items from section 5, chosen from what the client learns in use |
 
@@ -148,6 +157,8 @@ No dates are set. The full list of work is in `BACKLOG.md`.
 | The demonstration is used with real plates | Personal data without proper protection | The README forbids it. Section 8 comes first |
 | Staff forget to check cars in or out | The screen no longer matches the garage | Marking by hand corrects it. Measure it after launch. Cameras are a later option |
 | Sign-in is left switched off | Anyone who can reach the app can change everything except the audit log | One setting removes the switch. Required before real use |
+| Someone types a real card number | Card data where it must not be | There is no field for one, and the API accepts only the names of three test cards |
+| The payment service stays away | Cars that owe money cannot leave | An admin switches payments off. Unconfirmed payments stay on the list |
 | One admin has both the layout and the sign-in switch | One person holds much power | While sign-in is on, both are recorded, and the app cannot change or delete those entries |
 | All code is on one computer (D-010) | It could be lost | Accepted by the architect. A backup is advised |
 
@@ -160,6 +171,6 @@ The answers would change the product the most, in this order.
 3. Does the attendant choose the spot, or should the system suggest one?
 4. How long may plates and times be kept, and in which country is the garage?
 5. How many spots and cars, and when is the busiest hour?
-6. Will parking be paid through this system later?
+6. Are the prices and the free 15 minutes right, and which payment provider will be used?
 
 Questions for the architect are in `BACKLOG.md`.

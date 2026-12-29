@@ -26,10 +26,14 @@ Login starts switched off. The switch at the top right turns it on for everyone.
 
 | User name | Can do |
 | --- | --- |
-| `attendant` | Park cars, change a status, search history |
-| `admin` | Also change the layout, read the audit log and switch login off |
+| `attendant` | Park cars, take payments, change a status, search history |
+| `admin` | Also change the layout, read the audit log, switch payments, and switch login off |
 
 These are made-up users. Their shared password is `app.sample-users.password` in `backend/src/main/resources/application.properties`.
+
+## Payments
+
+Payments start switched off, and check-out is free. Switch them on at the top of the Payments page. The gateway is a dummy: no money moves, and you choose a test card. Never enter a real card number anywhere. Prices are `app.payment.*` in `backend/src/main/resources/application.properties`.
 
 ## Check it
 
@@ -41,6 +45,7 @@ These are made-up users. Their shared password is `app.sample-users.password` in
 | --- | --- |
 | `backend/src/main/java/com/parkinggarage/layout` | Floors, bays, spots |
 | `backend/src/main/java/com/parkinggarage/parking` | Check-in, check-out, history |
+| `backend/src/main/java/com/parkinggarage/payment` | Prices, payment at check-out, dummy gateway |
 | `backend/src/main/java/com/parkinggarage/security` | Login switch, roles, sessions, request limits |
 | `backend/src/main/java/com/parkinggarage/audit` | Audit log |
 | `backend/src/main/java/com/parkinggarage/common` | Error format, paging |

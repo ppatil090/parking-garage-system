@@ -46,6 +46,13 @@ public class Docs {
               field means.
             - **Lists** come in pages: `items`, `page`, `size` and `total`. Times are in UTC.
 
+            ## Payments
+
+            Payments are off at first, and check-out is free. While they are on, checking out a stay that costs
+            money answers 402 with the amount due in `amountPaise` (100 paise are 1 rupee). Send the call again
+            with `"payment": {"method": "test_approved", "amountPaise": 15000}`. No money moves: the gateway is a
+            dummy that accepts three test cards. Never send a real card number.
+
             ## Login
 
             Login is off at first, and every call works except the audit log. While it is on, sign in with
@@ -53,8 +60,8 @@ public class Docs {
 
             | Role | May do |
             | --- | --- |
-            | attendant | Read, check in and out, change a spot's status |
-            | admin | Also add, rename and delete floors, bays and spots, read the audit log and switch login off |
+            | attendant | Read, check in and out, take payments, change a spot's status |
+            | admin | Also add, rename and delete floors, bays and spots, read the audit log, switch payments, and switch login off |
 
             Other programs must keep both cookies, and send the value of `XSRF-TOKEN` back in the header
             `X-XSRF-TOKEN` with every change.
@@ -67,11 +74,12 @@ public class Docs {
             | --- | --- | --- |
             | 400 | Something in the request is not valid | Correct the field it names |
             | 401 | Nobody is signed in | Sign in |
+            | 402 | An amount is due, or the card was declined | Take the payment, then check out again |
             | 403 | The role does not allow it, or the page token is missing | Ask an admin, or refresh |
             | 404 | No such record | Check the ID or the plate |
             | 409 | It conflicts with the present state, such as a taken spot | Read `detail`, then choose again |
             | 429 | Too many requests: more than 300 a minute | Wait for the seconds in `Retry-After` |
-            | 503 | Busy. Nothing was saved | Try again after `Retry-After` |
+            | 503 | Busy, or a payment has no answer yet | Try again after `Retry-After`. Nobody is charged twice |
             """;
 
     @Bean
