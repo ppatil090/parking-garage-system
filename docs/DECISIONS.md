@@ -137,6 +137,6 @@ Why: not given. D-010 says it is only for local use
 Replaces: the push in D-018. D-010 stands, with its risk: no copy exists outside this Mac
 
 ### D-020: A product requirements document beside the spec
-2026-12-29, Accepted. Decided by: architect asked for it; its split from the spec is Claude's proposal
+2026-12-29, Accepted, with the content of `PRD.md`. Decided by: architect; its split from the spec was Claude's proposal
 Why: not given
 How: `PRD.md` holds the problem, users, goals, priorities, release plan and questions for the client. `SPEC.md` holds exact behaviour, and wins if they disagree about it
