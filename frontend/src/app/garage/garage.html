@@ -11,7 +11,12 @@
   @default {
     @if (spots().length === 0) {
       <p>
-        There are no spots yet. <a routerLink="/setup">Add a floor, a bay and spots</a> to begin.
+        There are no spots yet.
+        @if (session.can('manager')) {
+          <a routerLink="/setup">Add a floor, a bay and spots</a> to begin.
+        } @else {
+          Ask a manager to add them.
+        }
       </p>
     } @else {
       <div class="layout">
@@ -67,11 +72,6 @@
         </section>
 
         <aside aria-label="Check-in and check-out">
-          <div class="messages">
-            <p class="message good" role="status">{{ done() }}</p>
-            <p class="message bad" role="alert">{{ problem() }}</p>
-          </div>
-
           <form (ngSubmit)="checkIn()">
             <h2>Check in</h2>
             <label for="plate-in">Licence plate</label>

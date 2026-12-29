@@ -9,4 +9,4 @@ Status: current. Last checked in full against the code: 29 December 2026.
 - **Shape:** square corners, because painted lines and signs have them. The one rounded shape is a car.
 - **Status is always written in words,** never shown by colour alone.
 - **Tone:** say what happened and what to do next. "Level 1, Bay A, spot 3 is occupied. Choose another spot."
-- Buttons and fields are at least 44 pixels high. Messages appear in a reserved place, so nothing moves.
+- Buttons and fields are at least 44 pixels high. Results and problems appear as pop-ups at the bottom, over the page, so nothing moves. Good news closes after 6 seconds. Problems stay until they are closed or the next action starts. If a page cannot load, it says so in place, with "Try again".

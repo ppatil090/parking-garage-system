@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, firstValueFrom, timeout } from 'rxjs';
+import { Observable, catchError, firstValueFrom, retry, throwError, timeout, timer } from 'rxjs';
 
 export type SpotStatus = 'available' | 'occupied';
 
@@ -41,16 +41,46 @@ export interface Page<T> {
   total: number;
 }
 
+export type Role = 'attendant' | 'manager' | 'admin';
+
+export interface SessionState {
+  loginRequired: boolean;
+  canBeSwitched: boolean;
+  user: { username: string; role: Role } | null;
+}
+
+export interface AuditEvent {
+  id: number;
+  happenedAt: string;
+  username: string;
+  role: Role | null;
+  action: string;
+  subject: string | null;
+}
+
+/** A change was sent, but no answer came back. */
+class NoAnswer extends Error {}
+
 type Query = Record<string, string | number | boolean>;
 
 const API = '/api/v1';
 const LARGEST_PAGE = 500;
 const WAIT_MS = 10_000;
+const RETRIES = 2;
+const FIRST_RETRY_MS = 500;
 
 /** The only place that talks to the web API. */
 @Injectable({ providedIn: 'root' })
 export class GarageApi {
   private readonly http = inject(HttpClient);
+
+  session = () => read(this.http.get<SessionState>(API + '/session'));
+  signIn = (username: string, password: string) =>
+    this.post<SessionState>('/session', { username, password });
+  signOut = () => this.delete('/session');
+  setLogin = (required: boolean) =>
+    change(this.http.put<SessionState>(API + '/login-setting', { required }));
+  auditEvents = (query: Query) => this.page<AuditEvent>('/audit-events', query);
 
   floors = () => this.all<Floor>('/floors');
   addFloor = (name: string) => this.post<Floor>('/floors', { name });
@@ -88,30 +118,61 @@ export class GarageApi {
 
   private page<T>(path: string, query: Query): Promise<Page<T>> {
     const params = new HttpParams({ fromObject: query });
-    return answer(this.http.get<Page<T>>(API + path, { params }));
+    return read(this.http.get<Page<T>>(API + path, { params }));
   }
 
   private post<T>(path: string, body: object): Promise<T> {
-    return answer(this.http.post<T>(API + path, body));
+    return change(this.http.post<T>(API + path, body));
   }
 
   private patch<T>(path: string, body: object): Promise<T> {
-    return answer(this.http.patch<T>(API + path, body));
+    return change(this.http.patch<T>(API + path, body));
   }
 
   private delete(path: string): Promise<void> {
-    return answer(this.http.delete<void>(API + path));
+    return change(this.http.delete<void>(API + path));
   }
 }
 
-function answer<T>(call: Observable<T>): Promise<T> {
-  return firstValueFrom(call.pipe(timeout(WAIT_MS)));
+/** Reading twice does no harm, so it is tried again when the service is away or busy for a moment. */
+function read<T>(call: Observable<T>): Promise<T> {
+  return firstValueFrom(
+    call.pipe(
+      timeout(WAIT_MS),
+      retry({
+        count: RETRIES,
+        delay: (error, attempt) =>
+          isAway(error) ? timer(FIRST_RETRY_MS * 2 ** (attempt - 1)) : throwError(() => error),
+      }),
+    ),
+  );
+}
+
+/** A change is sent once. Without an answer, only a person can tell whether to send it again. */
+function change<T>(call: Observable<T>): Promise<T> {
+  return firstValueFrom(
+    call.pipe(
+      timeout(WAIT_MS),
+      catchError((error: unknown) => throwError(() => (hasReason(error) ? error : new NoAnswer()))),
+    ),
+  );
+}
+
+function isAway(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && [0, 502, 503, 504].includes(error.status);
+}
+
+function hasReason(error: unknown): error is HttpErrorResponse {
+  return error instanceof HttpErrorResponse && typeof error.error?.detail === 'string';
 }
 
 /** The API explains its refusals in plain words. Anything else means we could not reach it. */
 export function messageOf(error: unknown): string {
-  if (error instanceof HttpErrorResponse && typeof error.error?.detail === 'string') {
+  if (hasReason(error)) {
     return error.error.detail;
+  }
+  if (error instanceof NoAnswer) {
+    return 'No answer came back, so this may not be saved. Check the page before you try again.';
   }
   return 'The parking service did not answer. Check that it is running, then try again.';
 }

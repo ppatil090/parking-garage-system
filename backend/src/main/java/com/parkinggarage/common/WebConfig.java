@@ -1,6 +1,8 @@
 package com.parkinggarage.common;
 
+import com.parkinggarage.audit.AuditAction;
 import com.parkinggarage.layout.SpotStatus;
+import java.util.Locale;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.format.FormatterRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -12,5 +14,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addFormatters(FormatterRegistry registry) {
         registry.addConverter(String.class, SpotStatus.class, SpotStatus::of);
+        registry.addConverter(String.class, AuditAction.class,
+                text -> AuditAction.valueOf(text.toUpperCase(Locale.ROOT)));
     }
 }

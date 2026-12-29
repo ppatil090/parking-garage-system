@@ -1,6 +1,6 @@
 # Specification: Parking Garage Management System
 
-Status: Approved (D-009). Written 29 December 2026 under App build kit 1.3. 
+Status: Approved (D-009). Login, roles and audit log added at the architect's request (D-011), with details waiting for approval (D-012 to D-016). Written 29 December 2026 under App build kit 1.3.
 
 Source: the written brief. Items marked **[brief]** are required by it. Everything else is our proposal.
 
@@ -10,6 +10,7 @@ A garage owner needs to manage parking spots and track cars as they enter and le
 
 - **Attendant:** checks cars in and out, and sees what is free.
 - **Garage manager:** sets up floors, bays and spots.
+- **Admin:** switches login on and off, and reads the audit log.
 - **Other internal systems:** will call the API later **[brief]**. Not connected in this version.
 
 Business type: B2B, one client with one garage `(inferred)`.
@@ -28,8 +29,11 @@ The build session is 2 hours, followed by a 1-hour conversation in which the arc
 6. Parking history, searchable by licence plate
 7. Made-up sample data, so the demo starts with a filled garage
 8. Automated tests, API documentation page, health check
+9. Login that can be switched on and off for the whole application, with three roles
+10. Audit log while login is on, for the admin
+11. Pop-up messages for results and problems
 
-**Out of scope:** sign-in and roles (the brief excludes them), payments and pricing, reservations, several garages, vehicle or spot types, number plate cameras, live screen updates, hosting. How we would add sign-in and hosting is written down for the conversation.
+**Out of scope:** adding users, changing passwords and two-factor sign-in, payments and pricing, reservations, several garages, vehicle or spot types, number plate cameras, live screen updates, hosting. How we would add hosting is written down for the conversation.
 
 **API** (all under `/api/v1`)
 
@@ -47,9 +51,12 @@ The build session is 2 hours, followed by a 1-hour conversation in which the arc
 | POST `/check-ins` | Park a car: plate and spot ID | 409 spot taken, or car already parked |
 | POST `/check-outs` | Release a car by plate | 404 car is not parked here |
 | GET `/parking-records?plate=&active=` | Current and past parking | |
+| GET, POST, DELETE `/session` | Who is signed in and whether login is on, sign in, sign out | 401 wrong name or password, 409 login is off |
+| PUT `/login-setting` | Switch login on or off | 403 not an admin, 409 login is always on here |
+| GET `/audit-events?username=&action=` | Who did what, newest first | 401 or 403 unless an admin is signed in |
 | GET `/health` (outside `/api/v1`) | App and database are working | 503 |
 
-Lists are paginated. Every error has one format (RFC 9457 problem details): a stable code, a plain message and the field at fault.
+Lists are paginated. Every error has one format (RFC 9457 problem details): a stable code, a plain message and the field at fault. While login is on, any call can also answer 401 (sign in) or 403 (role not allowed, or page out of date). At any time: 429 (too many requests) and 503 (busy, nothing saved), both saying when to try again.
 
 ## Journeys
 
@@ -77,7 +84,24 @@ Lists are paginated. Every error has one format (RFC 9457 problem details): a st
 - Available to occupied works without a car on record.
 - Occupied to available works only if no checked-in car is there. Otherwise the reply says to check the car out.
 
+**J6. Switch login on and off.**
+- Off: every page works without signing in, except the audit log, which is hidden and closed.
+- On: every page and call asks for a sign-in, and the server refuses what the role does not allow.
+- Anyone can switch it on. Only an admin can switch it off.
+- Someone whose session has ended signs in and returns to the page they were on.
+
+**J7. See who did what.** The admin opens the audit log and filters by user or action.
+- Every sign-in, failed sign-in, sign-out, refusal, check-in, check-out, status change, plate search, layout change and switch of login is there.
+- No entry holds a licence plate or a password.
+- A change whose entry cannot be written does not happen.
+
 ## Business rules
+
+| Role | May do |
+| --- | --- |
+| Attendant | See the garage, check in and out, change a spot's status, search history |
+| Manager | Also add, rename and delete floors, bays and spots |
+| Admin | Also read the audit log and switch login off |
 
 | Status | Meaning | Who changes it |
 | --- | --- | --- |
@@ -111,7 +135,9 @@ Lists are paginated. Every error has one format (RFC 9457 problem details): a st
 | Floor | ID, name | Low | Until deleted | Everyone using the app |
 | Bay | ID, floor, name | Low | Until deleted | Same |
 | Spot | **Spot ID, floor, bay, spot number, status** [brief] | Low | Until deleted | Same |
-| Parking record | ID, **licence plate, assigned spot ID, check-in time** [brief], check-out time [brief] | **Personal.** A plate with times shows a person's movements | Proposal: 90 days after check-out. Automatic deletion is not in the exercise | Same. Attendants and managers only, once sign-in exists |
+| Parking record | ID, **licence plate, assigned spot ID, check-in time** [brief], check-out time [brief] | **Personal.** A plate with times shows a person's movements | Proposal: 90 days after check-out. Automatic deletion is not in the exercise | Same. Signed-in people only, while login is on |
+| User | User name, password hash, role | **Personal.** The password itself is never stored | Until deleted | Nobody, through the app |
+| Audit entry | Time, user name, role, action, which record | **Personal:** what staff did | Proposal: 1 year. No automatic deletion yet | Admin |
 
 Only made-up plates are used in this version.
 
@@ -120,13 +146,16 @@ Only made-up plates are used in this version.
 | Block | Position |
 | --- | --- |
 | Error pages | Built in |
-| Accounts, roles, admin console, audit trail, consent with export and deletion | Later, before any real user or connected system |
+| Sign-in, roles, audit trail | Built in, switchable (D-011) |
+| Admin console for users, consent with export and deletion | Later, before any real user or connected system |
 | Notifications, feature flags, analytics module, language support | Later |
 | Customer separation, team management | Later, if there is more than one client |
-| Customer API | Needed now, without sign-in |
+| Customer API | Needed now. Service accounts for other systems come later |
 | Payments, file uploads, B2C blocks | Not applicable |
 
 **Level 3 trigger met:** people compete for the same spot. The standard suggests pessimistic locking. We propose unique rules in the database instead, because they give the same guarantee with less to go wrong. See D-006.
+
+**Event-driven architecture and distributed transactions** are on the standard's "not by default" list. The audit log uses events inside the application (D-014). One database needs no distributed transaction (D-015).
 
 ## Analytics
 

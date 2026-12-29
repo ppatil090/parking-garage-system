@@ -3,12 +3,15 @@ package com.parkinggarage.layout;
 import static com.parkinggarage.common.ApiException.conflict;
 import static com.parkinggarage.common.ApiException.notFound;
 
+import com.parkinggarage.audit.AuditAction;
+import com.parkinggarage.audit.AuditNotice;
 import com.parkinggarage.common.PageResponse;
 import com.parkinggarage.layout.LayoutDtos.BayResponse;
 import com.parkinggarage.layout.LayoutDtos.FloorResponse;
 import com.parkinggarage.layout.LayoutDtos.SpotChangeRequest;
 import com.parkinggarage.layout.LayoutDtos.SpotResponse;
 import com.parkinggarage.parking.ParkingRecordRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,13 +27,15 @@ public class LayoutService {
     private final BayRepository bays;
     private final SpotRepository spots;
     private final ParkingRecordRepository records;
+    private final ApplicationEventPublisher events;
 
     public LayoutService(FloorRepository floors, BayRepository bays, SpotRepository spots,
-            ParkingRecordRepository records) {
+            ParkingRecordRepository records, ApplicationEventPublisher events) {
         this.floors = floors;
         this.bays = bays;
         this.spots = spots;
         this.records = records;
+        this.events = events;
     }
 
     // Floors
@@ -42,13 +47,16 @@ public class LayoutService {
 
     public FloorResponse addFloor(String name) {
         requireFreeFloorName(name);
-        return FloorResponse.of(floors.save(new Floor(name)));
+        Floor floor = floors.save(new Floor(name));
+        record(AuditAction.LAYOUT_ADDED, name);
+        return FloorResponse.of(floor);
     }
 
     public FloorResponse renameFloor(Long id, String name) {
         Floor floor = floor(id);
         if (!floor.getName().equals(name)) {
             requireFreeFloorName(name);
+            record(AuditAction.LAYOUT_CHANGED, floor.getName() + " is now " + name);
             floor.rename(name);
         }
         return FloorResponse.of(floor);
@@ -60,6 +68,7 @@ public class LayoutService {
             throw conflict("floor_not_empty", floor.getName() + " still has bays. Delete them first.");
         }
         floors.delete(floor);
+        record(AuditAction.LAYOUT_DELETED, floor.getName());
     }
 
     // Bays
@@ -73,13 +82,16 @@ public class LayoutService {
     public BayResponse addBay(Long floorId, String name) {
         Floor floor = floor(floorId);
         requireFreeBayName(floor, name);
-        return BayResponse.of(bays.save(new Bay(floor, name)));
+        Bay bay = bays.save(new Bay(floor, name));
+        record(AuditAction.LAYOUT_ADDED, bay.label());
+        return BayResponse.of(bay);
     }
 
     public BayResponse renameBay(Long id, String name) {
         Bay bay = bay(id);
         if (!bay.getName().equals(name)) {
             requireFreeBayName(bay.getFloor(), name);
+            record(AuditAction.LAYOUT_CHANGED, bay.label() + " is now " + name);
             bay.rename(name);
         }
         return BayResponse.of(bay);
@@ -91,6 +103,7 @@ public class LayoutService {
             throw conflict("bay_not_empty", bay.getName() + " still has spots. Delete them first.");
         }
         bays.delete(bay);
+        record(AuditAction.LAYOUT_DELETED, bay.label());
     }
 
     // Spots
@@ -109,20 +122,24 @@ public class LayoutService {
     public SpotResponse addSpot(Long bayId, String number) {
         Bay bay = bay(bayId);
         requireFreeSpotNumber(bay, number);
-        return SpotResponse.of(spots.save(new Spot(bay, number)));
+        Spot spot = spots.save(new Spot(bay, number));
+        record(AuditAction.LAYOUT_ADDED, spot.label());
+        return SpotResponse.of(spot);
     }
 
     public SpotResponse changeSpot(Long id, SpotChangeRequest change) {
         Spot spot = spot(id);
         if (change.number() != null && !change.number().equals(spot.getNumber())) {
             requireFreeSpotNumber(spot.getBay(), change.number());
+            record(AuditAction.LAYOUT_CHANGED, spot.label() + " is now " + change.number());
             spot.renumber(change.number());
         }
-        if (change.status() != null) {
+        if (change.status() != null && change.status() != spot.getStatus()) {
             if (change.status() == SpotStatus.AVAILABLE && records.existsByActiveSpotId(id)) {
                 throw conflict("car_parked_here", "A car is parked in " + spot.label() + ". Check it out instead.");
             }
             spot.setStatus(change.status());
+            record(AuditAction.SPOT_STATUS_CHANGED, spot.label() + " is now " + change.status().json());
         }
         return SpotResponse.of(spot);
     }
@@ -136,6 +153,11 @@ public class LayoutService {
             throw conflict("spot_has_history", spot.label() + " has parking history, so it cannot be deleted.");
         }
         spots.delete(spot);
+        record(AuditAction.LAYOUT_DELETED, spot.label());
+    }
+
+    private void record(AuditAction action, String subject) {
+        events.publishEvent(new AuditNotice(action, subject));
     }
 
     // Shared checks. The database repeats the uniqueness rules in case two people act at once.

@@ -4,16 +4,32 @@ Status: current. Last checked in full: 29 December 2026.
 
 `./check.sh` runs everything automatic.
 
-| Suite | Where | Result on 0.1.0 |
+| Suite | Where | Result on 0.2.0 |
 | --- | --- | --- |
-| API with a real in-memory database: every rule in the spec | `backend/src/test`, 19 tests | Passed |
+| API with a real in-memory database: every rule in the spec | `backend/src/test`, 37 tests | Passed |
 | Simultaneous requests: 6 cars for one spot, one car for 6 spots, 10 rounds each | `ParkingApiTests` | Passed, exactly one wins each time |
+| Roles: every API call as nobody, attendant, manager and admin | `LoginApiTests`. A new call without a role fails the test | Passed |
+| Sign-in with real cookies | `SessionCookieTests` | Passed |
 | Garage screen | `garage.spec.ts`, 8 tests | Passed |
+| Pages by role, ended session, retries, pop-ups | `session.spec.ts`, 9 tests | Passed |
+| Upgrade of a database already in use | By hand: V2 on the demo database, nothing lost | Passed |
 | Known flaws, frontend packages | `npm audit` | Passed, none |
-| Known flaws, 102 Java packages | OSV database, by hand | Passed, none |
+| Known flaws, 109 Java packages | OSV database, by hand | Passed, none |
 | All journeys in the browser | By hand, in the app's built-in browser | Passed |
-| Accessibility | axe 4.14.1 WCAG A and AA rules on all three pages, by hand | Passed, no failures |
+| Accessibility | axe 4.14.1 WCAG A and AA rules on all five pages, by hand | Passed, no failures |
 | Phone width, 375 pixels | By hand | Passed, no sideways scrolling |
+
+## The API, checked point by point
+
+| Concern | What the app does | Proof |
+| --- | --- | --- |
+| Rate limiting | 300 requests a minute per person or address, 5 sign-ins a minute per name. Then 429 with the seconds to wait | `RateLimiterTests`, `RateLimitApiTests` |
+| SQL injection | Input is only ever a value, never part of a query | `sqlInInputIsOnlyEverText`, three attacks on searches, filters and names |
+| Event-driven architecture | Events inside the application feed the audit log. No message broker: one application, one listener | `theAuditLogSaysWhoDidWhatButNeverThePlate`, D-014 |
+| Distributed transactions | None needed: one database. A change and its audit entry succeed or fail together | `aFailingAuditEntryUndoesTheCheckIn`, D-015 |
+| Timeouts | Every wait ends within 5 seconds and nothing is saved | `aWaitThatTakesTooLongEndsAndSavesNothing` |
+| Retries | The website repeats reads, never changes. A repeated check-in or check-out is refused, so it has no second effect | `session.spec.ts`, D-016 |
+| Error messages | One format with a code and plain words. No input or internals repeated | `everyRefusalHasTheSameShape`, and by hand on screen |
 
 **Do the tests notice a broken rule?** Each protection was removed in a copy, and exactly the matching test failed:
 
@@ -23,14 +39,22 @@ Status: current. Last checked in full: 29 December 2026.
 | Unique rule: one car per spot, and the spot version | `whenManyCarsTakeOneSpotAtOnceExactlyOneWins` |
 | Refusal to free a spot with a car in it | `statusCanBeChangedByHandUnlessACarIsParked` |
 | Setting that keeps plates out of the log | `whenOneCarTakesManySpotsAtOnceExactlyOneWins` |
+| Manager needed to delete layout | `everyCallAsksForASignInAndTheRightRole` |
+| Audit log closed while login is off | `withLoginOffEverythingWorksExceptTheAuditLog` |
+| Page token | `aChangeWithoutThePageTokenIsRefused` |
+| New session at sign-in | `signingInReplacesTheSessionAndTheTokenWorksAtOnce` |
+| Request limit | `aCallerOverTheLimitIsToldWhenToComeBack` |
+| Audit entry in the same transaction | `aFailingAuditEntryUndoesTheCheckIn` |
+| Clear answer when the database is busy | `aWaitThatTakesTooLongEndsAndSavesNothing` |
 
-**Not covered:** automatic tests for the history and setup screens, automatic full journeys, other browsers, screen readers, load, PostgreSQL, code coverage, licence and secret scans.
+**Not covered:** automatic tests for the history, setup and audit screens, automatic full journeys, other browsers, screen readers, load, PostgreSQL, code coverage, licence and secret scans.
 
 ## Which documents a change affects
 
 | Code | Documents |
 | --- | --- |
 | `db/migration` | DATABASE |
+| `security`, `audit` | SECURITY_COMPLIANCE, SPEC (roles), ARCHITECTURE |
 | Controllers and `*Dtos.java` | SPEC (API table), ARCHITECTURE |
 | Services | SPEC (business rules) |
 | `frontend/src` | ARCHITECTURE, DESIGN_SYSTEM |

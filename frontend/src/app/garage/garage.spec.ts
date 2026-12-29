@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ParkingRecord, Spot } from '../shared/garage-api';
+import { Toasts } from '../shared/toasts';
 import { Garage } from './garage';
 
 const spot = (id: number, status: Spot['status']): Spot => ({
@@ -52,6 +53,7 @@ describe('Garage', () => {
     await settle();
   }
 
+  const toasts = () => TestBed.inject(Toasts).all();
   const stalls = () => [...page.querySelectorAll<HTMLButtonElement>('.stall')];
   const button = (text: string) =>
     [...page.querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!;
@@ -89,7 +91,9 @@ describe('Garage', () => {
     request.flush({ ...car, spotId: 1 });
     await settle();
     await answerLoad([spot(1, 'occupied')], [{ ...car, spotId: 1 }]);
-    expect(page.querySelector('[role=status]')?.textContent).toContain('DEMO1 is checked in');
+    expect(toasts()).toMatchObject([
+      { good: true, text: 'DEMO1 is checked in to Level 1, Bay A, spot 2.' },
+    ]);
     expect(stalls()[0].textContent).toContain('occupied');
   });
 
@@ -98,7 +102,7 @@ describe('Garage', () => {
     type('#plate-in', 'demo1');
     button('Check in').click();
     await settle();
-    expect(page.querySelector('[role=alert]')?.textContent).toBe('Choose an available spot.');
+    expect(toasts()).toMatchObject([{ good: false, text: 'Choose an available spot.' }]);
   });
 
   it('shows the reason when the API refuses, and refreshes', async () => {
@@ -115,7 +119,9 @@ describe('Garage', () => {
       );
     await settle();
     await answerLoad([spot(1, 'available')]);
-    expect(page.querySelector('[role=alert]')?.textContent).toContain('No car with this plate');
+    expect(toasts()).toMatchObject([
+      { good: false, text: 'No car with this plate is parked here.' },
+    ]);
   });
 
   it('offers no way to free a spot by hand while a car is parked in it', async () => {
@@ -133,8 +139,9 @@ describe('Garage', () => {
   });
 
   it('explains when the service cannot be reached, and offers to try again', async () => {
-    http.expectOne((r) => r.url === '/api/v1/spots').error(new ProgressEvent('error'));
-    http.expectOne((r) => r.url === '/api/v1/parking-records').error(new ProgressEvent('error'));
+    const refuse = { status: 500, statusText: 'Error' };
+    http.expectOne((r) => r.url === '/api/v1/spots').flush(null, refuse);
+    http.expectOne((r) => r.url === '/api/v1/parking-records').flush(null, refuse);
     await settle();
     expect(page.querySelector('[role=alert]')?.textContent).toContain('did not answer');
     button('Try again').click();

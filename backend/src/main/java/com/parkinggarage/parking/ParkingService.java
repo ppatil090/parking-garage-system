@@ -3,6 +3,8 @@ package com.parkinggarage.parking;
 import static com.parkinggarage.common.ApiException.conflict;
 import static com.parkinggarage.common.ApiException.notFound;
 
+import com.parkinggarage.audit.AuditAction;
+import com.parkinggarage.audit.AuditNotice;
 import com.parkinggarage.common.PageResponse;
 import com.parkinggarage.layout.Spot;
 import com.parkinggarage.layout.SpotRepository;
@@ -11,6 +13,7 @@ import com.parkinggarage.parking.ParkingDtos.ParkingRecordResponse;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,11 +29,14 @@ public class ParkingService {
     private final SpotRepository spots;
     private final ParkingRecordRepository records;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
-    public ParkingService(SpotRepository spots, ParkingRecordRepository records, Clock clock) {
+    public ParkingService(SpotRepository spots, ParkingRecordRepository records, Clock clock,
+            ApplicationEventPublisher events) {
         this.spots = spots;
         this.records = records;
         this.clock = clock;
+        this.events = events;
     }
 
     /**
@@ -47,7 +53,9 @@ public class ParkingService {
             throw conflict("spot_occupied", spot.label() + " is occupied. Choose another spot.");
         }
         spot.setStatus(SpotStatus.OCCUPIED);
-        return ParkingRecordResponse.of(records.save(new ParkingRecord(plate, spot, now())));
+        ParkingRecord record = records.save(new ParkingRecord(plate, spot, now()));
+        announce(AuditAction.CAR_CHECKED_IN, record);
+        return ParkingRecordResponse.of(record);
     }
 
     public ParkingRecordResponse checkOut(String plate) {
@@ -55,6 +63,7 @@ public class ParkingService {
                 .orElseThrow(() -> notFound("car_not_parked", "No car with this plate is parked here."));
         record.close(now());
         record.getSpot().setStatus(SpotStatus.AVAILABLE);
+        announce(AuditAction.CAR_CHECKED_OUT, record);
         return ParkingRecordResponse.of(record);
     }
 
@@ -65,6 +74,12 @@ public class ParkingService {
         Sort newestFirst = Sort.by(Sort.Direction.DESC, "checkedInAt", "id");
         return PageResponse.of(records.search(wanted, active, PageResponse.request(page, size, newestFirst)),
                 ParkingRecordResponse::of);
+    }
+
+    /** Names the record, not the plate: the audit log must not become a second store of plates. */
+    private void announce(AuditAction action, ParkingRecord record) {
+        events.publishEvent(new AuditNotice(action,
+                record.getSpot().label() + ", parking record " + record.getId()));
     }
 
     private Instant now() {

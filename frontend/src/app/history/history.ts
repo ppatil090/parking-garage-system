@@ -10,7 +10,7 @@ const PAGE_SIZE = 20;
   imports: [FormsModule, DatePipe],
   template: `
     <h1>History</h1>
-    <form (ngSubmit)="show(0)">
+    <form class="search" (ngSubmit)="show(0)">
       <label for="plate">Licence plate</label>
       <input id="plate" name="plate" class="plate" autocomplete="off" [(ngModel)]="plate" />
       <label for="which">Show</label>
@@ -56,7 +56,7 @@ const PAGE_SIZE = 20;
           </table>
         </div>
         @if (pages() > 1) {
-          <nav aria-label="Pages">
+          <nav class="pages" aria-label="Pages">
             <button type="button" [disabled]="r.page === 0" (click)="show(r.page - 1)">
               Newer
             </button>
@@ -71,38 +71,6 @@ const PAGE_SIZE = 20;
       }
     } @else {
       <p role="status">Loading the history.</p>
-    }
-  `,
-  styles: `
-    form {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem 0.75rem;
-      margin: 1rem 0;
-    }
-    .scroll {
-      overflow-x: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    th,
-    td {
-      padding: 0.625rem 0.75rem 0.625rem 0;
-      border-bottom: 1px solid var(--concrete-dark);
-      text-align: left;
-      white-space: nowrap;
-    }
-    thead th {
-      border-color: var(--ink);
-    }
-    nav {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-top: 1rem;
     }
   `,
 })

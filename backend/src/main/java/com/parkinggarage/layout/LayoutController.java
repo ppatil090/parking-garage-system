@@ -7,9 +7,13 @@ import com.parkinggarage.layout.LayoutDtos.NameRequest;
 import com.parkinggarage.layout.LayoutDtos.NewSpotRequest;
 import com.parkinggarage.layout.LayoutDtos.SpotChangeRequest;
 import com.parkinggarage.layout.LayoutDtos.SpotResponse;
+import com.parkinggarage.security.CurrentUser;
+import com.parkinggarage.security.LoginSwitch;
+import com.parkinggarage.security.Role;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -27,9 +31,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class LayoutController {
 
     private final LayoutService layout;
+    private final LoginSwitch login;
 
-    public LayoutController(LayoutService layout) {
+    public LayoutController(LayoutService layout, LoginSwitch login) {
         this.layout = layout;
+        this.login = login;
     }
 
     @GetMapping("/floors")
@@ -98,6 +104,11 @@ public class LayoutController {
 
     @PatchMapping("/spots/{id}")
     SpotResponse changeSpot(@PathVariable Long id, @Valid @RequestBody SpotChangeRequest body) {
+        // An attendant may change the status. The number is part of the layout, so it needs a manager.
+        if (body.number() != null && login.isOn()
+                && CurrentUser.get().filter(u -> u.role().compareTo(Role.MANAGER) >= 0).isEmpty()) {
+            throw new AccessDeniedException("Changing a spot's number needs a manager");
+        }
         return layout.changeSpot(id, body);
     }
 

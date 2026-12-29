@@ -2,6 +2,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 20rem;
   gap: 2rem;
+  margin-top: 0.5rem;
   align-items: start;
 }
 
@@ -99,10 +100,6 @@ aside {
   top: 1rem;
   display: grid;
   gap: 1rem;
-}
-/* Keeps its height, so the forms do not move when a message appears. */
-.messages {
-  min-height: 5rem;
 }
 form,
 .chosen {

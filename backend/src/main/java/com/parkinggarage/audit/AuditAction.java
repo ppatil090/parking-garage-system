@@ -1,0 +1,17 @@
+package com.parkinggarage.audit;
+
+public enum AuditAction {
+    SIGNED_IN,
+    SIGN_IN_FAILED,
+    SIGNED_OUT,
+    ACCESS_REFUSED,
+    LOGIN_SWITCHED_ON,
+    LOGIN_SWITCHED_OFF,
+    CAR_CHECKED_IN,
+    CAR_CHECKED_OUT,
+    SPOT_STATUS_CHANGED,
+    PLATE_SEARCHED,
+    LAYOUT_ADDED,
+    LAYOUT_CHANGED,
+    LAYOUT_DELETED
+}

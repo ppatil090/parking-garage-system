@@ -31,6 +31,10 @@ public class Bay {
         this.name = newName;
     }
 
+    public String label() {
+        return floor.getName() + ", " + name;
+    }
+
     public Long getId() {
         return id;
     }

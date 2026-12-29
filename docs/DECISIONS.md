@@ -30,7 +30,7 @@ Why: not given
 Source: `APP-BUILD-KIT.md` and the written brief
 
 ### D-002: No sign-in in this version
-2026-12-29, Accepted. Decided by: the brief
+2026-12-29, Replaced by D-011. Decided by: the brief
 Why: the brief says authentication is not required. It asks us to be ready to explain what we would add
 Where: `SECURITY_COMPLIANCE.md`
 
@@ -43,7 +43,7 @@ Where: `backend/pom.xml`, `frontend/package.json`
 ### D-004: Exception, a reduced process for the exercise
 2026-12-29, Accepted. Decided by: architect, with the spec (D-009)
 Why: two hours, made-up data, one laptop and no real users. The full foundation would leave no time for what the brief asks
-What is reduced: local Git instead of GitHub; no hosting, staging or connectors; accounts, roles, audit trail and analytics not built; checks run with one local command instead of on a server; one approval of the finished build instead of one per change
+What is reduced: local Git instead of GitHub; no hosting, staging or connectors; analytics not built (accounts, roles and audit trail were on this list too, until D-011); checks run with one local command instead of on a server; one approval of the finished build instead of one per change
 What stays: spec first, tests with the code, documents with the code, database rules, honest reporting
 Owner: architect
 End date: when the exercise ends. After that, the full standard applies before anyone else uses the app
@@ -79,3 +79,40 @@ Accepts: the nine assumptions in `SPEC.md` and decisions D-004 to D-007
 Why: it is only for local use
 Where: `~/Desktop/parking-garage`, with no remote
 Risk: no copy exists outside this Mac
+
+### D-011: Login can be switched on and off, for the whole application
+2026-12-29, Accepted. Decided by: architect
+Why: not given
+How: a switch on the website changes a setting that the server stores and enforces. On: every page and call needs a signed-in user with the right role. Off: the application works without login, as before
+Replaces: D-002
+Where: `security/LoginSwitch.java`, `security/SecurityConfig.java`
+Risk: while login is off, anyone who can reach the app can do everything except read the audit log. `app.login.always-on=true` removes the switch, and must be set before any real use
+
+### D-012: Three roles. Only an admin can switch login off or read the audit log
+2026-12-29, Proposed. Decided by: waiting for the architect, who asked for role-based access without naming the roles
+Why: attendant and manager are the users in the spec. The admin is separate, so that the person who changes the layout does not control the record of who changed it
+How: attendant parks cars, changes a status and searches history. Manager also changes the layout. Admin also has the audit log and the switch. Anyone can switch login on, because while it is off nobody is known
+
+### D-013: Sign-in with a session cookie and our own accounts
+2026-12-29, Proposed. Decided by: waiting for the architect
+Why: the app runs on one laptop with no company identity provider. A cookie that scripts cannot read is safer in a browser than a token kept by the page, and signing out ends it at once
+Options considered: JWT tokens, which stay valid after sign-out unless they are tracked; a company provider with OpenID Connect, which is the right choice for production
+Where: `security/`. Passwords are stored as Argon2id. Sessions end after 30 minutes without use
+Risk: sessions live in the server's memory, so a restart signs everyone out and a second copy of the server would need shared sessions
+
+### D-014: Audit entries are written through an event, in the same transaction as the change
+2026-12-29, Proposed. Decided by: waiting for the architect
+Why: the services announce what happened and do not know about auditing. Same transaction means there is never a change without its entry, or an entry without its change
+Options considered: a message broker such as Kafka (event-driven architecture, "not by default" in the standard): one application with one listener has nobody to send messages to. Writing the entry after the commit: a crash in between would lose it
+Where: `audit/AuditTrail.java`
+
+### D-015: No distributed transactions
+2026-12-29, Proposed. Decided by: waiting for the architect
+Why: every change touches one database, so an ordinary transaction already makes it all or nothing. A test proves that a failing audit entry undoes the check-in
+What would change this: a second system in the same step, such as a payment. Then an outbox table with safe repeats comes before a saga or two-phase commit
+
+### D-016: Reading is retried, changing is not
+2026-12-29, Proposed. Decided by: waiting for the architect
+Why: repeating a read is harmless. After a change that gets no answer, only a person can tell whether it should be sent again, so the website says so and shows the current state
+How: up to two more tries, after 0.5 and 1 second, only when the service could not be reached or was busy
+Where: `frontend/src/app/shared/garage-api.ts`

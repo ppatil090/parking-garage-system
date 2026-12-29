@@ -3,6 +3,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { GarageApi, ParkingRecord, Spot, SpotStatus, messageOf } from '../shared/garage-api';
+import { Session } from '../shared/session';
+import { Toasts } from '../shared/toasts';
 
 interface BayView {
   id: number;
@@ -25,6 +27,8 @@ interface FloorView {
 })
 export class Garage {
   private readonly api = inject(GarageApi);
+  private readonly toasts = inject(Toasts);
+  protected readonly session = inject(Session);
 
   protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
   protected readonly loadError = signal('');
@@ -38,8 +42,6 @@ export class Garage {
   protected readonly plateIn = signal('');
   protected readonly plateOut = signal('');
   protected readonly busy = signal(false);
-  protected readonly done = signal('');
-  protected readonly problem = signal('');
 
   protected readonly available = computed(() =>
     this.spots().filter((s) => s.status === 'available'),
@@ -101,8 +103,8 @@ export class Garage {
   protected checkIn(): Promise<void> {
     const spot = this.selected();
     if (!spot || spot.status !== 'available') {
-      this.done.set('');
-      this.problem.set('Choose an available spot.');
+      this.toasts.clear();
+      this.toasts.problem('Choose an available spot.');
       return Promise.resolve();
     }
     return this.act(async () => {
@@ -132,12 +134,11 @@ export class Garage {
   /** Runs one change, reports the result and shows the garage as it now is, even after a refusal. */
   private async act(change: () => Promise<string>): Promise<void> {
     this.busy.set(true);
-    this.done.set('');
-    this.problem.set('');
+    this.toasts.clear();
     try {
-      this.done.set(await change());
+      this.toasts.done(await change());
     } catch (error) {
-      this.problem.set(messageOf(error));
+      this.toasts.problem(messageOf(error));
     }
     await this.load();
     this.busy.set(false);

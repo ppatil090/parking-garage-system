@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Bay, Floor, GarageApi, Spot, messageOf } from '../shared/garage-api';
+import { Toasts } from '../shared/toasts';
 import { NameForm } from './name-form';
 
 interface BaySetup extends Bay {
@@ -20,10 +21,6 @@ interface FloorSetup extends Floor {
       Delete from the inside out: spots, then the bay, then the floor. A spot that has been used
       stays, to protect its history.
     </p>
-    <div class="messages">
-      <p class="message good" role="status">{{ done() }}</p>
-      <p class="message bad" role="alert">{{ problem() }}</p>
-    </div>
 
     @if (floors(); as list) {
       @for (floor of list; track floor.id) {
@@ -107,18 +104,14 @@ interface FloorSetup extends Floor {
       <section>
         <app-name-form label="New floor" action="Add floor" (saved)="addFloor($event)" />
       </section>
-    } @else if (!problem()) {
+    } @else if (loadError()) {
+      <p class="message bad" role="alert">{{ loadError() }}</p>
+      <p><button type="button" (click)="load()">Try again</button></p>
+    } @else {
       <p role="status">Loading the layout.</p>
     }
   `,
   styles: `
-    /* Stays in view, because the change may be far down the page. */
-    .messages {
-      position: sticky;
-      top: 0.5rem;
-      z-index: 1;
-      min-height: 2.875rem;
-    }
     section {
       display: grid;
       gap: 1rem;
@@ -148,23 +141,15 @@ interface FloorSetup extends Floor {
       padding: 0;
       list-style: none;
     }
-    .hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
   `,
 })
 export class Setup {
   private readonly api = inject(GarageApi);
+  private readonly toasts = inject(Toasts);
 
   protected readonly floors = signal<FloorSetup[] | null>(null);
   protected readonly renaming = signal('');
-  protected readonly done = signal('');
-  protected readonly problem = signal('');
+  protected readonly loadError = signal('');
 
   constructor() {
     void this.load();
@@ -192,20 +177,19 @@ export class Setup {
     this.act(this.api.deleteSpot(s.id), `Spot ${s.number} in ${s.bay} is deleted.`);
 
   private async act(change: Promise<unknown>, success: string): Promise<void> {
-    this.done.set('');
-    this.problem.set('');
+    this.toasts.clear();
     try {
       await change;
       this.renaming.set('');
-      this.done.set(success);
+      this.toasts.done(success);
     } catch (error) {
-      this.problem.set(messageOf(error));
-      return;
+      this.toasts.problem(messageOf(error));
     }
     await this.load();
   }
 
-  private async load(): Promise<void> {
+  protected async load(): Promise<void> {
+    this.loadError.set('');
     try {
       const [floors, spots] = await Promise.all([this.api.floors(), this.api.spots()]);
       const bays = await Promise.all(floors.map((f) => this.api.bays(f.id)));
@@ -216,7 +200,11 @@ export class Setup {
         })),
       );
     } catch (error) {
-      this.problem.set(messageOf(error));
+      if (this.floors()) {
+        this.toasts.problem(messageOf(error));
+      } else {
+        this.loadError.set(messageOf(error));
+      }
     }
   }
 }

@@ -51,7 +51,7 @@ public class Spot {
 
     /** How people refer to the spot, for example "Level 1, Bay A, spot 3". */
     public String label() {
-        return "%s, %s, spot %s".formatted(bay.getFloor().getName(), bay.getName(), number);
+        return bay.label() + ", spot " + number;
     }
 
     public Long getId() {

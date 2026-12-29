@@ -1,15 +1,31 @@
 package com.parkinggarage.common;
 
+import com.parkinggarage.audit.AuditAction;
+import com.parkinggarage.audit.AuditNotice;
+import com.parkinggarage.security.CurrentUser;
+import com.parkinggarage.security.TooManyRequestsException;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.TypeMismatchException;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.dao.PessimisticLockingFailureException;
+import org.springframework.dao.QueryTimeoutException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.transaction.TransactionTimedOutException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -24,6 +40,12 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     public record FieldProblem(String field, String message) {}
 
+    private final ApplicationEventPublisher events;
+
+    ApiExceptionHandler(ApplicationEventPublisher events) {
+        this.events = events;
+    }
+
     @ExceptionHandler(ApiException.class)
     ProblemDetail refused(ApiException e) {
         return problem(e.status(), e.code(), e.getMessage());
@@ -34,6 +56,48 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail lostTheRace(Exception e) {
         return problem(HttpStatus.CONFLICT, "changed_by_someone_else",
                 "Someone else changed this at the same moment. Refresh and try again.");
+    }
+
+    /** The database is busy or away. Nothing was saved, so trying again is safe. */
+    @ExceptionHandler({PessimisticLockingFailureException.class, QueryTimeoutException.class,
+        TransactionTimedOutException.class, CannotCreateTransactionException.class,
+        DataAccessResourceFailureException.class})
+    ResponseEntity<ProblemDetail> tookTooLong(Exception e) {
+        log.warn("The database did not answer in time: {}", e.getClass().getSimpleName());
+        return retryLater(HttpStatus.SERVICE_UNAVAILABLE, 2, "too_busy",
+                "The parking service is busy. Nothing was saved. Try again in a moment.");
+    }
+
+    @ExceptionHandler(TooManyRequestsException.class)
+    ResponseEntity<ProblemDetail> tooMany(TooManyRequestsException e) {
+        return retryLater(HttpStatus.TOO_MANY_REQUESTS, e.retryAfterSeconds(), "too_many_requests", e.getMessage());
+    }
+
+    /** The same answer for a wrong name and a wrong password, so that names cannot be guessed. */
+    @ExceptionHandler(BadCredentialsException.class)
+    ProblemDetail wrongSignIn(BadCredentialsException e) {
+        return problem(HttpStatus.UNAUTHORIZED, "wrong_sign_in", "The user name or password is not right.");
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    ProblemDetail notSignedIn(AuthenticationException e) {
+        return problem(HttpStatus.UNAUTHORIZED, "sign_in_required", "Sign in to continue.");
+    }
+
+    @ExceptionHandler(CsrfException.class)
+    ProblemDetail oldPage(CsrfException e) {
+        return problem(HttpStatus.FORBIDDEN, "page_out_of_date", "This page is out of date. Refresh it and try again.");
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    ProblemDetail notAllowed(AccessDeniedException e, HttpServletRequest request) {
+        if (CurrentUser.get().isEmpty()) {
+            return problem(HttpStatus.UNAUTHORIZED, "sign_in_required", "Sign in to continue.");
+        }
+        String address = request.getMethod() + " " + request.getRequestURI();
+        events.publishEvent(new AuditNotice(AuditAction.ACCESS_REFUSED,
+                address.substring(0, Math.min(address.length(), 200))));
+        return problem(HttpStatus.FORBIDDEN, "not_allowed", "Your role does not allow this.");
     }
 
     @ExceptionHandler(Exception.class)
@@ -54,6 +118,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return handleExceptionInternal(e, body, headers, status, request);
     }
 
+    /** Spring's own message repeats the value and names Java types. This one helps the caller. */
+    @Override
+    protected ResponseEntity<Object> handleTypeMismatch(TypeMismatchException e, HttpHeaders headers,
+            HttpStatusCode status, WebRequest request) {
+        String field = e.getPropertyName();
+        return handleExceptionInternal(e, problem(HttpStatus.BAD_REQUEST, "invalid_request",
+                field == null ? "A value is not valid." : "The value for " + field + " is not valid."),
+                headers, status, request);
+    }
+
     /** Gives Spring's own refusals (bad JSON, unknown path, wrong method) a code as well. */
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(Exception e, Object body, HttpHeaders headers,
@@ -64,6 +138,12 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             p.setProperty("code", status.value() == 404 ? "not_found" : "invalid_request");
         }
         return response;
+    }
+
+    private static ResponseEntity<ProblemDetail> retryLater(HttpStatus status, long seconds, String code,
+            String message) {
+        return ResponseEntity.status(status).header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds))
+                .body(problem(status, code, message));
     }
 
     private static ProblemDetail problem(HttpStatus status, String code, String message) {

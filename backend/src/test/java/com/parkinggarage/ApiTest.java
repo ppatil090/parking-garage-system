@@ -15,7 +15,9 @@ import org.springframework.test.web.servlet.ResultActions;
 /** Runs the whole application against an empty in-memory database. Each test makes its own floor. */
 @SpringBootTest(properties = {
     "spring.datasource.url=jdbc:h2:mem:test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
-    "app.sample-data=false"
+    "app.sample-data=false",
+    "app.rate-limit.requests-per-minute=1000000",
+    "app.rate-limit.sign-ins-per-minute=1000000"
 })
 @AutoConfigureMockMvc
 abstract class ApiTest {
