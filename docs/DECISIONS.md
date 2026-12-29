@@ -109,7 +109,7 @@ Options considered: a message broker such as Kafka (event-driven architecture, "
 Where: `audit/AuditTrail.java`
 
 ### D-015: No distributed transactions
-2026-12-29, Partly replaced by D-022, once that is approved: check-out with a payment is three steps. Everything else stays one transaction. Accepted with the merge of 0.3.0. Decided by: architect
+2026-12-29, Partly replaced by D-022: check-out with a payment is three steps. Everything else stays one transaction. Accepted with the merge of 0.3.0. Decided by: architect
 Why: every change touches one database, so an ordinary transaction already makes it all or nothing. A test proves that a failing audit entry undoes the check-in
 What would change this: a second system in the same step, such as a payment. Then an outbox table with safe repeats comes before a saga or two-phase commit
 
@@ -144,12 +144,12 @@ How: `PRD.md` holds the problem, users, goals, priorities, release plan and ques
 ### D-021: Drivers pay at check-out, and payments can be switched off
 2026-12-29, Accepted. Decided by: architect. Payments were out of scope in the spec and the PRD until now
 Why: not given
-How: the first 15 minutes are free. After that ₹50 for each started hour, counted from check-in, and at most ₹400 for each 24 hours. The amounts are settings (proposal). A declined payment leaves the car checked in. Payments are off at first, so check-out works as the brief describes. While login is on, only an admin can switch them
+How: the first 15 minutes are free. After that ₹50 for each started hour, counted from check-in, and at most ₹400 for each 24 hours. The amounts are settings. A declined payment leaves the car checked in. Payments are off at first, so check-out works as the brief describes. While login is on, only an admin can switch them
 Options considered: a price per hour without a limit; one flat price; paying before check-out, as at a pay station; paying at check-in; payments always on
 Where: `payment/`, `app.payment.*` in `application.properties`
 
 ### D-022: A payment is saved before the gateway is called, and is repeated with the same key
-2026-12-29, Proposed. Decided by: waiting for the architect
+2026-12-29, Accepted with the approval of 0.4.0. Decided by: architect, on Claude's proposal
 Why: the gateway and our database cannot change in one transaction. Without this, a lost answer could charge a driver twice, or let a car out unpaid
 How: (1) save the payment as pending, with its own key; (2) call the gateway, with no database transaction open; (3) save the result and free the spot together. If the answer is lost, the next check-out sends the same key, and the gateway answers with the first result. A unique database rule allows one pending or approved payment for each stay
 Replaces: D-015 in part. There is still no distributed transaction, but there is now a second system. D-015 suggested an outbox: the pending payment does that work, and the attendant's next try takes the place of a background job
@@ -157,7 +157,7 @@ Risk: if the gateway stays away, cars that owe money cannot be checked out. An a
 Where: `payment/CheckOut.java`, `payment/Payments.java`, `db/migration/V4__add_payments.sql`
 
 ### D-023: A dummy payment gateway, with named test cards only
-2026-12-29, Accepted for the dummy gateway, Proposed for the test cards. Decided by: architect asked for a dummy gateway
+2026-12-29, Accepted with the approval of 0.4.0. Decided by: architect, who asked for a dummy gateway; the test cards were Claude's proposal
 Why: no money may move in this version, and a field for card numbers would invite real ones. Handling card numbers brings the card industry's security rules (PCI DSS)
 How: the website offers three test cards: approved, declined, and no answer the first time. The API refuses anything else. A real gateway takes the place of one class, and its own page would collect the card
 Where: `payment/PaymentGateway.java`, `payment/DummyGateway.java`
@@ -165,7 +165,13 @@ Where: `payment/PaymentGateway.java`, `payment/DummyGateway.java`
 ### D-024: Ant Design for components and icons, Tailwind for CSS
 2026-12-29, Accepted. Decided by: architect
 Why: not given
-How: NG-ZORRO 22.2.1, the Angular edition of Ant Design, with its icons, and Tailwind 4.3.5. Both are MIT and support Angular 22. The garage colours and sign lettering stay as the theme of both (proposal). Less, a build tool (Apache 2.0), is needed to colour Ant. Only the Ant parts in use are loaded: 25 KB of styles instead of about 65
-Exceptions (proposal): Ant's drop-down menu and switch do not tell screen readers what they are, which breaks our accessibility target. The browser's own menu and our own switch are used instead, with Ant's look
+How: NG-ZORRO 22.2.1, the Angular edition of Ant Design, with its icons, and Tailwind 4.3.5. Both are MIT and support Angular 22. The garage colours and sign lettering stay as the theme of both. Less, a build tool (Apache 2.0), is needed to colour Ant. Only the Ant parts in use are loaded: 25 KB of styles instead of about 65
+Exceptions: Ant's drop-down menu and switch do not tell screen readers what they are, which breaks our accessibility target. The browser's own menu and our own switch are used instead, with Ant's look
 Replaces: the hand-written styles and controls described in DESIGN_SYSTEM
 Where: `frontend/src/ant.less`, `frontend/src/styles.css`, `frontend/src/app/shared/icons.ts`
+
+### D-025: Payments and the new look are approved (0.4.0)
+2026-12-29, Accepted. Decided by: architect, who merges `build/payments`
+Why: not given
+Accepts: D-021 to D-024, and these assumptions: attendants can see the list of payments; pop-ups are at the bottom left; refunds, receipts and a way to settle an unconfirmed payment whose car has left come later
+Known gaps at approval: no load test, no other browsers, no second reviewer

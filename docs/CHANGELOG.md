@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0, waiting for approval
+## 0.4.0, 29 December 2026
 
 - Payment at check-out through a dummy gateway, with three test cards. It can be switched on and off, and is off at first
 - Prices: 15 minutes free, then ₹50 for each started hour, at most ₹400 for each 24 hours

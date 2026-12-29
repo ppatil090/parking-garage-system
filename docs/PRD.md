@@ -1,6 +1,6 @@
 # Product requirements: Parking Garage Management System
 
-Status: Approved by the architect (D-020). Items marked (proposal) still need the client's answer. Describes version 0.4.0; the payment parts (R18 to R20) and the changes that follow from them wait for approval. Last checked in full against the code and tests: 29 December 2026.
+Status: Approved by the architect (D-020, and D-025 for payments). Items marked (proposal) still need the client's answer. Describes version 0.4.0. Last checked in full against the code and tests: 29 December 2026.
 
 This document says **why** the product exists, **what** it must do and **how we know it works**. The exact behaviour, with acceptance criteria for each journey, is in `SPEC.md`. If the two disagree about behaviour, `SPEC.md` wins.
 
