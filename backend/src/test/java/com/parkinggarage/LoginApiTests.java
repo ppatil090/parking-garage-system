@@ -206,6 +206,17 @@ class LoginApiTests extends ApiTest {
         as(Role.ATTENDANT, HttpMethod.POST, "/api/v1/check-ins", checkIn).andExpect(status().isCreated());
     }
 
+    @Test
+    void aDatabaseProblemDuringSignInIsNotBlamedOnThePerson() throws Exception {
+        db.sql("ALTER TABLE app_user RENAME TO app_user_away").update();
+        try {
+            signIn("admin", password).andExpect(status().isServiceUnavailable())
+                    .andExpect(jsonPath("$.code").value("too_busy"));
+        } finally {
+            db.sql("ALTER TABLE app_user_away RENAME TO app_user").update();
+        }
+    }
+
     private interface Setup {
         long run() throws Exception;
     }

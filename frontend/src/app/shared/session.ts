@@ -18,6 +18,7 @@ export class Session {
 
   readonly loginRequired = computed(() => this.state()?.loginRequired ?? false);
   readonly user = computed(() => (this.loginRequired() ? this.state()!.user : null));
+  readonly mustSignIn = computed(() => this.loginRequired() && this.user() === null);
   /** Anyone can switch login on. Only an admin can switch it off. */
   readonly canSwitch = computed(
     () => (this.state()?.canBeSwitched ?? false) && (!this.loginRequired() || this.has('admin')),
@@ -61,14 +62,12 @@ export class Session {
     this.state.set(await this.api.setLogin(required));
   }
 
-  /** The server no longer knows this person: time ran out, or login was switched on elsewhere. */
-  ended(): void {
-    this.state.set({
-      canBeSwitched: this.state()?.canBeSwitched ?? true,
-      loginRequired: true,
-      user: null,
-    });
+  /** Asks once, however many calls were refused at the same moment. */
+  recheck(): Promise<void> {
+    this.checking ??= this.load().finally(() => (this.checking = undefined));
+    return this.checking;
   }
+  private checking?: Promise<void>;
 }
 
 /** Sends people to the sign-in page when the server asks for it. */
@@ -78,15 +77,21 @@ export const signInWhenAsked: HttpInterceptorFn = (request, next) => {
   return next(request).pipe(
     catchError((error: unknown) => {
       if (error instanceof HttpErrorResponse && error.error?.code === 'sign_in_required') {
-        session.ended();
-        if (!router.url.startsWith('/sign-in')) {
-          void router.navigate(['/sign-in'], { queryParams: { from: router.url } });
-        }
+        void session.recheck().then(() => leaveIfNeeded(session, router));
       }
       return throwError(() => error);
     }),
   );
 };
+
+/** The session ran out, or login was switched on or off elsewhere. */
+function leaveIfNeeded(session: Session, router: Router): void {
+  if (session.mustSignIn() && !router.url.startsWith('/sign-in')) {
+    void router.navigate(['/sign-in'], { queryParams: { from: router.url } });
+  } else if (!session.loginRequired() && router.url.startsWith('/audit')) {
+    void router.navigateByUrl('/');
+  }
+}
 
 /** Opens a page only for people whose role allows it. */
 export function needs(role: Role, onlyWithLogin = false): CanActivateFn {
@@ -111,3 +116,10 @@ export function needs(role: Role, onlyWithLogin = false): CanActivateFn {
 
 /** There is no audit log to show while login is off, because nobody is known. */
 export const auditPage = needs('admin', true);
+
+export const signInPage: CanActivateFn = async () => {
+  const session = inject(Session);
+  const router = inject(Router);
+  await session.ready();
+  return session.mustSignIn() || router.createUrlTree(['/']);
+};

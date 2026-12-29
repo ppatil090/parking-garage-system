@@ -22,6 +22,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.transaction.CannotCreateTransactionException;
@@ -61,7 +62,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     /** The database is busy or away. Nothing was saved, so trying again is safe. */
     @ExceptionHandler({PessimisticLockingFailureException.class, QueryTimeoutException.class,
         TransactionTimedOutException.class, CannotCreateTransactionException.class,
-        DataAccessResourceFailureException.class})
+        DataAccessResourceFailureException.class, InternalAuthenticationServiceException.class})
     ResponseEntity<ProblemDetail> tookTooLong(Exception e) {
         log.warn("The database did not answer in time: {}", e.getClass().getSimpleName());
         return retryLater(HttpStatus.SERVICE_UNAVAILABLE, 2, "too_busy",

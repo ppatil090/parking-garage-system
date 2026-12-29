@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { Garage } from './garage/garage';
-import { auditPage, needs } from './shared/session';
+import { auditPage, needs, signInPage } from './shared/session';
 
 export const routes: Routes = [
   { path: '', component: Garage, title: 'Garage', canActivate: [needs('attendant')] },
@@ -26,6 +26,7 @@ export const routes: Routes = [
     path: 'sign-in',
     loadComponent: () => import('./sign-in/sign-in').then((m) => m.SignIn),
     title: 'Sign in',
+    canActivate: [signInPage],
   },
   { path: '**', redirectTo: '' },
 ];

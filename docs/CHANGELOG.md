@@ -7,6 +7,7 @@
 - Limits on requests and sign-in attempts, and an end to every wait
 - Reads are tried again when the service is away for a moment
 - Pop-up messages for results and problems
+- Fixed in review: a page stuck on sign-in after login was switched off elsewhere, a database problem at sign-in reported as a wrong sign-in, and request counts reset by a late request
 - Fixed: a wrong filter value was answered with a technical message that repeated the input
 
 ## 0.1.0, 29 December 2026 (waiting for the architect's approval)

@@ -65,6 +65,10 @@ export class SignIn {
     } catch (error) {
       this.toasts.problem(messageOf(error));
       this.password.set('');
+      await this.session.load();
+      if (!this.session.mustSignIn()) {
+        await this.router.navigateByUrl('/');
+      }
     }
     this.busy.set(false);
   }

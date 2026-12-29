@@ -51,4 +51,16 @@ class RateLimiterTests {
         assertThatThrownBy(() -> limiter.countSignIn("admin")).isInstanceOf(TooManyRequestsException.class);
         assertThatCode(() -> limiter.countSignIn("manager")).doesNotThrowAnyException();
     }
+
+    @Test
+    void aLateRequestFromTheLastMinuteDoesNotResetTheCounts() {
+        now = now.plusSeconds(10);
+        for (int i = 0; i < 3; i++) {
+            limiter.countRequest("a");
+        }
+        now = now.minusSeconds(1);
+        limiter.countRequest("late");
+        now = now.plusSeconds(1);
+        assertThatThrownBy(() -> limiter.countRequest("a")).isInstanceOf(TooManyRequestsException.class);
+    }
 }

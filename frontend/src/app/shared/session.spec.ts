@@ -83,9 +83,28 @@ describe('Session', () => {
         { code: 'sign_in_required', detail: 'Sign in to continue.' },
         { status: 401, statusText: '' },
       );
+    http.expectOne('/api/v1/session').flush(as(null));
     await wait(20);
     expect(TestBed.inject(Router).url).toBe('/sign-in?from=%2Fhistory');
     expect(TestBed.inject(Session).user()).toBeNull();
+  });
+
+  it('opens the garage when login was switched off elsewhere', async () => {
+    await start(as('admin'));
+    await open('/audit');
+    http
+      .match((r) => r.url === '/api/v1/audit-events')
+      .at(-1)!
+      .flush({ code: 'sign_in_required', detail: '' }, { status: 401, statusText: '' });
+    http.expectOne('/api/v1/session').flush(off);
+    await wait(20);
+    expect(TestBed.inject(Router).url).toBe('/');
+    expect(TestBed.inject(Session).loginRequired()).toBe(false);
+  });
+
+  it('has no sign-in page while login is off', async () => {
+    await start(off);
+    expect(await open('/sign-in')).toBe('/');
   });
 
   it('tries reading again when the service is away for a moment', async () => {

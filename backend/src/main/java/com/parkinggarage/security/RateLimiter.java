@@ -44,9 +44,9 @@ public class RateLimiter {
     }
 
     private ConcurrentHashMap<String, AtomicInteger> counts(long minute) {
-        if (current.number() != minute) {
+        if (current.number() < minute) {
             synchronized (this) {
-                if (current.number() != minute) {
+                if (current.number() < minute) {
                     current = new Minute(minute, new ConcurrentHashMap<>());
                 }
             }

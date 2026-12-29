@@ -6,12 +6,12 @@ Status: current. Last checked in full: 29 December 2026.
 
 | Suite | Where | Result on 0.2.0 |
 | --- | --- | --- |
-| API with a real in-memory database: every rule in the spec | `backend/src/test`, 37 tests | Passed |
+| API with a real in-memory database: every rule in the spec | `backend/src/test`, 39 tests | Passed |
 | Simultaneous requests: 6 cars for one spot, one car for 6 spots, 10 rounds each | `ParkingApiTests` | Passed, exactly one wins each time |
 | Roles: every API call as nobody, attendant, manager and admin | `LoginApiTests`. A new call without a role fails the test | Passed |
 | Sign-in with real cookies | `SessionCookieTests` | Passed |
 | Garage screen | `garage.spec.ts`, 8 tests | Passed |
-| Pages by role, ended session, retries, pop-ups | `session.spec.ts`, 9 tests | Passed |
+| Pages by role, ended session, retries, pop-ups | `session.spec.ts`, 11 tests | Passed |
 | Upgrade of a database already in use | By hand: V2 on the demo database, nothing lost | Passed |
 | Known flaws, frontend packages | `npm audit` | Passed, none |
 | Known flaws, 109 Java packages | OSV database, by hand | Passed, none |
@@ -46,6 +46,8 @@ Status: current. Last checked in full: 29 December 2026.
 | Request limit | `aCallerOverTheLimitIsToldWhenToComeBack` |
 | Audit entry in the same transaction | `aFailingAuditEntryUndoesTheCheckIn` |
 | Clear answer when the database is busy | `aWaitThatTakesTooLongEndsAndSavesNothing` |
+
+**Review:** the login change was read twice after it was built, once for bugs and once for security. It found three faults, each now fixed with a test. No second reviewer has read it.
 
 **Not covered:** automatic tests for the history, setup and audit screens, automatic full journeys, other browsers, screen readers, load, PostgreSQL, code coverage, licence and secret scans.
 
