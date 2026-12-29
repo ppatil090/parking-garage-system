@@ -14,7 +14,7 @@ export const routes: Routes = [
     path: 'setup',
     loadComponent: () => import('./setup/setup').then((m) => m.Setup),
     title: 'Layout setup',
-    canActivate: [needs('manager')],
+    canActivate: [needs('admin')],
   },
   {
     path: 'audit',

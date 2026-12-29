@@ -56,12 +56,12 @@ public class SecurityConfig {
                 .requestMatchers(API + "/audit-events").hasRole(Role.ADMIN.name())
                 .requestMatchers(PUT, API + "/login-setting").access(needs(login, Role.ADMIN))
 
-                .requestMatchers(POST, API + "/floors/**", API + "/bays/**").access(needs(login, Role.MANAGER))
-                .requestMatchers(PATCH, API + "/floors/**", API + "/bays/**").access(needs(login, Role.MANAGER))
+                .requestMatchers(POST, API + "/floors/**", API + "/bays/**").access(needs(login, Role.ADMIN))
+                .requestMatchers(PATCH, API + "/floors/**", API + "/bays/**").access(needs(login, Role.ADMIN))
                 .requestMatchers(DELETE, API + "/floors/**", API + "/bays/**", API + "/spots/**")
-                .access(needs(login, Role.MANAGER))
+                .access(needs(login, Role.ADMIN))
 
-                // Changing a spot's number also needs a manager: see LayoutController.changeSpot.
+                // Changing a spot's number also needs an admin: see LayoutController.changeSpot.
                 .requestMatchers(PATCH, API + "/spots/**").access(needs(login, Role.ATTENDANT))
                 .requestMatchers(POST, API + "/check-ins", API + "/check-outs").access(needs(login, Role.ATTENDANT))
                 .requestMatchers(GET, API + "/**").access(needs(login, Role.ATTENDANT))

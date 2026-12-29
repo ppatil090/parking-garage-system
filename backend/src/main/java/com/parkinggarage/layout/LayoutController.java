@@ -53,7 +53,7 @@ public class LayoutController {
 
     @PostMapping("/floors")
     @Operation(summary = "Add a floor", description = """
-            The first step when setting up a garage. Needs a manager.""")
+            The first step when setting up a garage. Needs an admin.""")
     @ApiResponse(responseCode = "201", description = "The new floor, with its ID")
     @ApiResponse(responseCode = "409", description = "Another floor has this name")
     @ResponseStatus(HttpStatus.CREATED)
@@ -63,7 +63,7 @@ public class LayoutController {
 
     @PatchMapping("/floors/{id}")
     @Operation(summary = "Rename a floor", description = """
-            Its bays, spots and parking history stay with it. Needs a manager.""")
+            Its bays, spots and parking history stay with it. Needs an admin.""")
     @ApiResponse(responseCode = "200", description = "The floor with its new name")
     @ApiResponse(responseCode = "404", description = "No floor has this ID (`floor_not_found`)")
     @ApiResponse(responseCode = "409", description = "Another floor has this name")
@@ -73,7 +73,7 @@ public class LayoutController {
 
     @DeleteMapping("/floors/{id}")
     @Operation(summary = "Delete an empty floor", description = """
-            Delete its bays first. This cannot be undone. Needs a manager.""")
+            Delete its bays first. This cannot be undone. Needs an admin.""")
     @ApiResponse(responseCode = "204", description = "The floor is deleted. The answer is empty")
     @ApiResponse(responseCode = "404", description = "No floor has this ID (`floor_not_found`)")
     @ApiResponse(responseCode = "409", description = "The floor still has bays")
@@ -94,7 +94,7 @@ public class LayoutController {
 
     @PostMapping("/floors/{id}/bays")
     @Operation(summary = "Add a bay to a floor", description = """
-            Two floors can each have a Bay A, but one floor cannot have two. Needs a manager.""")
+            Two floors can each have a Bay A, but one floor cannot have two. Needs an admin.""")
     @ApiResponse(responseCode = "201", description = "The new bay, with its ID")
     @ApiResponse(responseCode = "404", description = "No floor has this ID (`floor_not_found`)")
     @ApiResponse(responseCode = "409", description = "This floor already has a bay with this name")
@@ -105,7 +105,7 @@ public class LayoutController {
 
     @PatchMapping("/bays/{id}")
     @Operation(summary = "Rename a bay", description = """
-            Its spots and parking history stay with it. Needs a manager.""")
+            Its spots and parking history stay with it. Needs an admin.""")
     @ApiResponse(responseCode = "200", description = "The bay with its new name")
     @ApiResponse(responseCode = "404", description = "No bay has this ID (`bay_not_found`)")
     @ApiResponse(responseCode = "409", description = "This floor already has a bay with this name")
@@ -115,7 +115,7 @@ public class LayoutController {
 
     @DeleteMapping("/bays/{id}")
     @Operation(summary = "Delete an empty bay", description = """
-            Delete its spots first. This cannot be undone. Needs a manager.""")
+            Delete its spots first. This cannot be undone. Needs an admin.""")
     @ApiResponse(responseCode = "204", description = "The bay is deleted. The answer is empty")
     @ApiResponse(responseCode = "404", description = "No bay has this ID (`bay_not_found`)")
     @ApiResponse(responseCode = "409", description = "The bay still has spots")
@@ -145,7 +145,7 @@ public class LayoutController {
 
     @PostMapping("/bays/{id}/spots")
     @Operation(summary = "Add a spot to a bay", description = """
-            A new spot is available at once. Needs a manager.""")
+            A new spot is available at once. Needs an admin.""")
     @ApiResponse(responseCode = "201", description = "The new spot, with its unique ID")
     @ApiResponse(responseCode = "404", description = "No bay has this ID (`bay_not_found`)")
     @ApiResponse(responseCode = "409", description = "This bay already has a spot with this number")
@@ -156,22 +156,22 @@ public class LayoutController {
 
     @PatchMapping("/spots/{id}")
     @Operation(summary = "Change a spot's status or number", description = """
-            Send only what should change.\n\n- `status`: for a spot that is blocked, or used without a check-in. A spot with a checked-in car cannot be\n  marked available: check the car out instead.\n- `number`: renames the spot. It keeps its status and history. Needs a manager.""")
+            Send only what should change.\n\n- `status`: for a spot that is blocked, or used without a check-in. A spot with a checked-in car cannot be\n  marked available: check the car out instead.\n- `number`: renames the spot. It keeps its status and history. Needs an admin.""")
     @ApiResponse(responseCode = "200", description = "The spot as it now is")
     @ApiResponse(responseCode = "404", description = "No spot has this ID (`spot_not_found`)")
     @ApiResponse(responseCode = "409", description = "A car is parked there (`car_parked_here`), or the bay already has this number")
     SpotResponse changeSpot(@Parameter(description = "The spot's ID, from GET /spots. Not the number painted on the ground") @PathVariable Long id, @Valid @RequestBody SpotChangeRequest body) {
-        // An attendant may change the status. The number is part of the layout, so it needs a manager.
+        // An attendant may change the status. The number is part of the layout, so it needs an admin.
         if (body.number() != null && login.isOn()
-                && CurrentUser.get().filter(u -> u.role().compareTo(Role.MANAGER) >= 0).isEmpty()) {
-            throw new AccessDeniedException("Changing a spot's number needs a manager");
+                && CurrentUser.get().filter(u -> u.role().compareTo(Role.ADMIN) >= 0).isEmpty()) {
+            throw new AccessDeniedException("Changing a spot's number needs an admin");
         }
         return layout.changeSpot(id, body);
     }
 
     @DeleteMapping("/spots/{id}")
     @Operation(summary = "Delete a spot that was never used", description = """
-            A spot that has held a car stays, so that its history does. Needs a manager.""")
+            A spot that has held a car stays, so that its history does. Needs an admin.""")
     @ApiResponse(responseCode = "204", description = "The spot is deleted. The answer is empty")
     @ApiResponse(responseCode = "404", description = "No spot has this ID (`spot_not_found`)")
     @ApiResponse(responseCode = "409", description = "The spot is occupied (`spot_occupied`) or has held a car (`spot_has_history`)")

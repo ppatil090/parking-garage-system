@@ -9,8 +9,8 @@ Source: the written brief. Items marked **[brief]** are required by it. Everythi
 A garage owner needs to manage parking spots and track cars as they enter and leave **[brief]**.
 
 - **Attendant:** checks cars in and out, and sees what is free.
-- **Garage manager:** sets up floors, bays and spots.
-- **Admin:** switches login on and off, and reads the audit log.
+- **Garage manager:** the same as an attendant while login is on, until the architect decides what else (Q5).
+- **Admin:** sets up floors, bays and spots, switches login on and off, and reads the audit log.
 - **Other internal systems:** will call the API later **[brief]**. Not connected in this version.
 
 Business type: B2B, one client with one garage `(inferred)`.
@@ -60,7 +60,7 @@ Lists are paginated. Every error has one format (RFC 9457 problem details): a st
 
 ## Journeys
 
-**J1. Set up the garage.** The manager adds a floor, a bay in it and spots in the bay.
+**J1. Set up the garage.** The admin (anyone while login is off) adds a floor, a bay in it and spots in the bay.
 - The page explains how to add, rename and delete before anything is chosen.
 - Floors, bays and spots can be renamed. A renamed spot keeps its status and history.
 - A new spot has a unique ID and is available.
@@ -102,8 +102,8 @@ Lists are paginated. Every error has one format (RFC 9457 problem details): a st
 | Role | May do |
 | --- | --- |
 | Attendant | See the garage, check in and out, change a spot's status, search history |
-| Manager | Also add, rename and delete floors, bays and spots |
-| Admin | Also read the audit log and switch login off |
+| Manager | The same as an attendant at present (D-012) |
+| Admin | Also add, rename and delete floors, bays and spots, read the audit log and switch login off |
 
 | Status | Meaning | Who changes it |
 | --- | --- | --- |

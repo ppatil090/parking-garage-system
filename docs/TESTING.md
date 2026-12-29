@@ -41,7 +41,7 @@ Status: current. Last checked in full: 29 December 2026.
 | Unique rule: one car per spot, and the spot version | `whenManyCarsTakeOneSpotAtOnceExactlyOneWins` |
 | Refusal to free a spot with a car in it | `statusCanBeChangedByHandUnlessACarIsParked` |
 | Setting that keeps plates out of the log | `whenOneCarTakesManySpotsAtOnceExactlyOneWins` |
-| Manager needed to delete layout | `everyCallAsksForASignInAndTheRightRole` |
+| Admin needed to delete layout | `everyCallAsksForASignInAndTheRightRole` |
 | Audit log closed while login is off | `withLoginOffEverythingWorksExceptTheAuditLog` |
 | Page token | `aChangeWithoutThePageTokenIsRefused` |
 | New session at sign-in | `signingInReplacesTheSessionAndTheTokenWorksAtOnce` |

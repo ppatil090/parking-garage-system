@@ -21,7 +21,7 @@ import { ToastList, Toasts } from './shared/toasts';
           >
           <a routerLink="/history" routerLinkActive="here" ariaCurrentWhenActive="page">History</a>
         }
-        @if (session.can('manager')) {
+        @if (session.can('admin')) {
           <a routerLink="/setup" routerLinkActive="here" ariaCurrentWhenActive="page"
             >Layout setup</a
           >

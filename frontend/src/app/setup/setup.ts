@@ -28,7 +28,7 @@ type Panel =
   | { kind: 'bay' | 'add-spot'; title: string; bay: BaySetup }
   | { kind: 'spot'; title: string; spot: Spot };
 
-/** The manager's screen. Choose something on the plan, then change it in the panel beside it. */
+/** For an admin while login is on. Choose something on the plan, then change it in the panel beside it. */
 @Component({
   selector: 'app-setup',
   imports: [NameForm],

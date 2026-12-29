@@ -41,14 +41,14 @@ class LoginApiTests extends ApiTest {
             Map.entry("GET /api/v1/parking-records", Role.ATTENDANT),
             Map.entry("POST /api/v1/check-ins", Role.ATTENDANT),
             Map.entry("POST /api/v1/check-outs", Role.ATTENDANT),
-            Map.entry("POST /api/v1/floors", Role.MANAGER),
-            Map.entry("PATCH /api/v1/floors/{id}", Role.MANAGER),
-            Map.entry("DELETE /api/v1/floors/{id}", Role.MANAGER),
-            Map.entry("POST /api/v1/floors/{id}/bays", Role.MANAGER),
-            Map.entry("PATCH /api/v1/bays/{id}", Role.MANAGER),
-            Map.entry("DELETE /api/v1/bays/{id}", Role.MANAGER),
-            Map.entry("POST /api/v1/bays/{id}/spots", Role.MANAGER),
-            Map.entry("DELETE /api/v1/spots/{id}", Role.MANAGER),
+            Map.entry("POST /api/v1/floors", Role.ADMIN),
+            Map.entry("PATCH /api/v1/floors/{id}", Role.ADMIN),
+            Map.entry("DELETE /api/v1/floors/{id}", Role.ADMIN),
+            Map.entry("POST /api/v1/floors/{id}/bays", Role.ADMIN),
+            Map.entry("PATCH /api/v1/bays/{id}", Role.ADMIN),
+            Map.entry("DELETE /api/v1/bays/{id}", Role.ADMIN),
+            Map.entry("POST /api/v1/bays/{id}/spots", Role.ADMIN),
+            Map.entry("DELETE /api/v1/spots/{id}", Role.ADMIN),
             Map.entry("GET /api/v1/audit-events", Role.ADMIN),
             Map.entry("PUT /api/v1/login-setting", Role.ADMIN));
 
@@ -98,7 +98,9 @@ class LoginApiTests extends ApiTest {
                 .andExpect(status().isOk());
         as(Role.ATTENDANT, HttpMethod.PATCH, "/api/v1/spots/" + spot, "{\"number\":\"99\"}")
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("not_allowed"));
-        as(Role.MANAGER, HttpMethod.PATCH, "/api/v1/spots/" + spot, "{\"number\":\"99\"}")
+        as(Role.MANAGER, HttpMethod.PATCH, "/api/v1/spots/" + spot, "{\"number\":\"98\"}")
+                .andExpect(status().isForbidden());
+        as(Role.ADMIN, HttpMethod.PATCH, "/api/v1/spots/" + spot, "{\"number\":\"99\"}")
                 .andExpect(status().isOk());
     }
 

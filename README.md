@@ -27,8 +27,8 @@ Login starts switched off. The switch at the top right turns it on for everyone.
 | User name | Can do |
 | --- | --- |
 | `attendant` | Park cars, change a status, search history |
-| `manager` | Also change the layout |
-| `admin` | Also read the audit log and switch login off |
+| `manager` | The same as `attendant` at present |
+| `admin` | Also change the layout, read the audit log and switch login off |
 
 These are made-up users. Their shared password is `app.sample-users.password` in `backend/src/main/resources/application.properties`.
 

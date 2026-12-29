@@ -15,10 +15,10 @@
     @if (spots().length === 0) {
       <p>
         There are no spots yet.
-        @if (session.can('manager')) {
+        @if (session.can('admin')) {
           <a routerLink="/setup">Add a floor, a bay and spots</a> to begin.
         } @else {
-          Ask a manager to add them.
+          Ask an admin to add them.
         }
       </p>
     } @else {

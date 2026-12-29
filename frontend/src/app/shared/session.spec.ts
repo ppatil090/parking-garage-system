@@ -65,7 +65,7 @@ describe('Session', () => {
 
   it.each<[Role, string[], boolean, string, string]>([
     ['attendant', ['Garage', 'History'], false, '/', '/'],
-    ['manager', ['Garage', 'History', 'Layout setup'], false, '/setup', '/'],
+    ['manager', ['Garage', 'History'], false, '/', '/'],
     ['admin', ['Garage', 'History', 'Layout setup', 'Audit log'], true, '/setup', '/audit'],
   ])('gives the %s the right pages', async (role, links, hasSwitch, setup, audit) => {
     expect(await start(as(role))).toEqual({ links, hasSwitch });
