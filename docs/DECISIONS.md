@@ -1,0 +1,75 @@
+# Decisions
+
+Status: current. Last checked in full: 29 December 2026.
+
+## Standing decisions (from App build kit 1.3)
+
+| # | Decision | Why | Decided by |
+| --- | --- | --- | --- |
+| S-01 | Production grade is the baseline, against enterprise standards | The setup exists to build production applications, not demos | Architect |
+| S-02 | The architect gives every approval | They are the interface to the organisation | Architect |
+| S-03 | Eight groups review and advise | A whole organisation reviews the work | Architect |
+| S-04 | Quality, analytics and common building blocks are part of the foundation | They cannot be added later. Reduced here by D-004 | Architect |
+| S-05 | Rule one: the documents grow with the code | Documentation is never a separate task | Architect |
+| S-08 | Connectors are tested with a real call | Connected does not mean working. None are used here | Architect |
+| S-10 | Claude has no production access, never opens secrets or personal records, cannot merge or release | Limits the damage of a mistake | Architect and Claude |
+| S-11 | Spec before any code | Otherwise questions come too late | Claude |
+| S-12 | The organisation's own tools replace the defaults | Fewer new suppliers | Claude |
+| S-13 | Default stack is Next.js, Vercel and Supabase | Few accounts. Replaced for this app by D-003 | Claude |
+| S-14 | GitHub or equivalent is not optional | Lasting history and enforced approval. Reduced here by D-004 | Claude |
+| S-15 | Documents are created when their subject exists | Avoids empty files | Claude |
+| S-16 | Design list applied as never, always, only with a reason | A ban would create a different sameness | Claude |
+| S-17 | Security, recovery and review are never postponed; extra machinery is | Production grade is what can be proven | Claude |
+| S-18 | Modern Web Guidance for interface code, reporting off | AI tools write old code. Not installed yet: a foundation step | Architect's material |
+
+## App decisions
+
+### D-001: Build the parking garage system with App build kit 1.3, scope from the brief
+2026-12-29, Accepted. Decided by: architect
+Why: not given
+Source: `APP-BUILD-KIT.md` and the written brief
+
+### D-002: No sign-in in this version
+2026-12-29, Accepted. Decided by: the brief
+Why: the brief says authentication is not required. It asks us to be ready to explain what we would add
+Where: `SECURITY_COMPLIANCE.md`
+
+### D-003: Java with Spring Boot for the backend, Angular for the frontend
+2026-12-29, Accepted (was proposed as Python with FastAPI). Decided by: architect
+Why: not given
+Options considered: Python with FastAPI, Claude's proposal; Next.js with Supabase, the kit's default
+Where: `backend/pom.xml`, `frontend/package.json`
+
+### D-004: Exception, a reduced process for the exercise
+2026-12-29, Accepted. Decided by: architect, with the spec (D-009)
+Why: two hours, made-up data, one laptop and no real users. The full foundation would leave no time for what the brief asks
+What is reduced: local Git instead of GitHub; no hosting, staging or connectors; accounts, roles, audit trail and analytics not built; checks run with one local command instead of on a server; one approval of the finished build instead of one per change
+What stays: spec first, tests with the code, documents with the code, database rules, honest reporting
+Owner: architect
+End date: when the exercise ends. After that, the full standard applies before anyone else uses the app
+Risk: no enforced approval and no off-site copy. Never connect it to real data or another system in this state
+
+### D-005: A car parked in a spot blocks marking that spot available
+2026-12-29, Accepted. Decided by: architect, with the spec (D-009)
+Why: otherwise the spot shows as free while a car is still recorded in it
+Options considered: check the car out automatically. Rejected because a status edit would silently end someone's parking record
+
+### D-006: Unique database rules prevent double parking, not locks
+2026-12-29, Accepted. Decided by: architect, with the spec (D-009)
+Why: one active record per spot and per plate is guaranteed even if the code has a bug
+How: a parking record has an "active spot" and an "active plate" column, each unique, filled while the car is parked and emptied at check-out. A second rule keeps them in step with the check-out time
+Options considered: a unique index on active records only. H2 does not support it (tested 2026-12-29). Pessimistic locking, the standard's Level 3 suggestion: more to explain, and it protects only code that remembers to lock
+
+### D-007: H2 file database for the exercise, PostgreSQL in production
+2026-12-29, Accepted. Decided by: architect, with the spec (D-009)
+Why: PostgreSQL is not installed here, and H2 runs inside the app with nothing to set up. Flyway changes are written to suit both
+Risk: Flyway warns that this H2 version is newer than the one it was checked with. It started correctly in our test. PostgreSQL itself is not tested
+
+### D-008: Java and Node are installed in the architect's home folder
+2026-12-29, Accepted. Decided by: architect asked for the downloads; the location is Claude's choice
+Why: needs no admin password and changes no terminal settings. `source env.sh` turns them on
+Where: `~/Library/Java/JavaVirtualMachines/temurin-25.jdk`, `~/.local/share/node-v26.15.1`, Maven packages in `~/.m2`
+
+### D-009: The spec is approved
+2026-12-29, Accepted. Decided by: architect
+Accepts: the nine assumptions in `SPEC.md` and decisions D-004 to D-007
