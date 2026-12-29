@@ -92,6 +92,9 @@ public class Docs {
         return api -> {
             ModelConverters.getInstance(true).readAll(Problem.class)
                     .forEach((name, schema) -> api.getComponents().addSchemas(name, schema));
+            // Only Java can read this rule. Tools that build a client from the description would fail on it.
+            Schema<?> name = (Schema<?>) api.getComponents().getSchemas().get("NameRequest").getProperties().get("name");
+            name.setPattern(null);
             api.getPaths().forEach((path, calls) -> calls.readOperations().forEach(call -> describe(path, call)));
         };
     }

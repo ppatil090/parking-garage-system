@@ -41,7 +41,9 @@ class SessionCookieTests {
 
         HttpResponse<String> second = signIn("admin");
         assertThat(second.statusCode()).isEqualTo(200);
-        assertThat(String.join(";", second.headers().allValues("Set-Cookie"))).contains("SameSite=Strict");
+        // The session and the page token.
+        assertThat(second.headers().allValues("Set-Cookie")).hasSizeGreaterThanOrEqualTo(2)
+                .allMatch(c -> c.contains("SameSite=Strict"));
         assertThat(cookie("GARAGE_SESSION").getValue()).isNotEqualTo(first.getValue());
 
         HttpResponse<String> old = HttpClient.newHttpClient().send(HttpRequest.newBuilder(address("/spots"))

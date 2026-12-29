@@ -58,7 +58,7 @@ The build session is 2 hours, followed by a 1-hour conversation in which the arc
 | GET `/audit-events?username=&action=` | Who did what, newest first | 401 or 403 unless an admin is signed in |
 | GET `/health` (outside `/api/v1`) | App and database are working | 503 |
 
-Lists are paginated. Every error has one format (RFC 9457 problem details): a stable code, a plain message and the field at fault. While login is on, any call can also answer 401 (sign in) or 403 (role not allowed, or page out of date). At any time: 429 (too many requests) and 503 (busy, nothing saved), both saying when to try again.
+Lists are paginated. Every error has one format (RFC 9457 problem details): a stable code, a plain message and the field at fault. While login is on, any call can also answer 401 (sign in) or 403 (role not allowed, or page out of date). A request for another host name, or with a value of the wrong kind, gets 400. Only JSON is accepted. At any time: 429 (too many requests) and 503 (busy, nothing saved), both saying when to try again.
 
 ## Journeys
 
@@ -127,7 +127,8 @@ Lists are paginated. Every error has one format (RFC 9457 problem details): a st
 | Payment: declined | Nothing charged | The gateway's answer. Final |
 
 - One spot holds one car. One car is in one spot. The database enforces both, not only the code.
-- Plates are saved in capitals without spaces or hyphens, so "ab 12-cd" and "AB12CD" are the same car. 2 to 12 letters and digits.
+- Plates are saved in capitals without spaces or hyphens, so "ab 12-cd" and "AB12CD" are the same car. 2 to 12 letters and digits. Letters such as ß are refused, never turned into others.
+- Names of floors and bays can use any language, but no invisible characters, except the joiners some languages need between letters.
 - The server sets all times, in UTC. The screen shows local time.
 - A check-in or check-out changes the spot and the record together, or not at all.
 - A spot with history cannot be deleted, so records never point at nothing.

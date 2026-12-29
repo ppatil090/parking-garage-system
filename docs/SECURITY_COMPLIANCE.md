@@ -1,6 +1,6 @@
 # Security and compliance
 
-Status: Approved with the spec (D-009). Login, roles, audit log and limits added in 0.2.0 and approved with the merge of 0.3.0. Payments added and approved in 0.4.0 (D-025). Last checked in full: 29 December 2026.
+Status: Approved with the spec (D-009). Login, roles, audit log and limits added in 0.2.0 and approved with the merge of 0.3.0. Payments added and approved in 0.4.0 (D-025). Attacked by test in 0.6.0: see TESTING. Last checked in full: 29 December 2026.
 
 ## What is worth protecting
 
@@ -18,7 +18,9 @@ Status: Approved with the spec (D-009). Login, roles, audit log and limits added
 | An attendant hides a car by freeing its spot | Refused while a car is checked in (D-005). Manual changes are in the audit log | Same | Collusion |
 | SQL injection through a plate or name | Database queries never include raw input. Plates allow only letters and digits | Same, plus security scan | Low |
 | Script planted in a floor or bay name (XSS) | Shown as text, never as HTML. Content security policy | Same | Low |
+| Another website points its own name at this computer (DNS rebinding) | Only our own host names are answered (D-027) | Same, with the real name | None known |
 | Another website calls the API from a user's browser | No cross-site access is allowed. JSON only. While login is on, each change needs a page token and the cookie is SameSite=Strict | Same | Low |
+| A crowd of sign-ins uses up the memory | At most 8 password checks at once (D-029) | Same | Real users wait during an attack |
 | Someone guesses a password | 5 tries a minute per user name, the same answer for a wrong name | Two-factor sign-in, alerts | Someone can block another person's sign-in for a minute by guessing |
 | Someone switches login off | Only an admin can, and it is recorded | `app.login.always-on=true` | None |
 | A stranger switches login on | Possible while it is off. It locks people out until they sign in | Same setting | None |
@@ -29,7 +31,7 @@ Status: Approved with the spec (D-009). Login, roles, audit log and limits added
 | Someone enters a real card number | There is no field for it. The API accepts three test names, and neither stores nor repeats anything else | The provider's own page collects the card, so numbers never reach us | Low |
 | Two people take one spot | Unique database rules (D-006) | Same | None known |
 | A flood of requests | 300 a minute per person or address | Shared counter for several servers, firewall, DDoS protection from hosting | Large attacks |
-| Plates leak through logs | Plates are not logged. Current limit: a plate search puts the plate in the web address, so access logs leave out the query | Search by POST, or redaction at the hosting provider | Low |
+| Plates leak through logs | Plates are not logged, and neither are the messages of unexpected errors (D-028). Current limit: a plate search puts the plate in the web address, so access logs leave out the query | Search by POST, or redaction at the hosting provider | Low |
 | Errors reveal internals | One error format, no internal detail | Same | Low |
 | A poisoned package | Few packages, exact versions with a lock file | Scans on every change, parts list per release | New, unknown flaws |
 
@@ -38,6 +40,9 @@ Status: Approved with the spec (D-009). Login, roles, audit log and limits added
 | Defence | Where | Checked |
 | --- | --- | --- |
 | Reachable from this computer only | `application.properties`, `server.address` | By hand |
+| Only our own host names | `security/SecurityConfig.java`, `app.allowed-hosts` | Tests over real HTTP |
+| JSON taken literally, at most 1 MB | `application.properties`, `common/WebConfig.java` | Tests |
+| Web addresses not passed on to other sites | `SecurityConfig.java`, `frontend/src/index.html` | Test for the API, by reading for the website |
 | Input rules | `LayoutDtos.java`, `ParkingDtos.java`, `PaymentDtos.java` | Tests |
 | No raw input in queries | Repositories, `LoginSwitch.java` and `PaymentSwitch.java` use named values only | Tests with three attacks, and by reading |
 | Role checked on every call; a call without a rule needs an admin | `security/SecurityConfig.java` | Tests go through every call and role |
@@ -51,10 +56,10 @@ Status: Approved with the spec (D-009). Login, roles, audit log and limits added
 | Other websites refused | No cross-site headers; JSON only (415 otherwise) | By hand |
 | Safe repeats and one charge per stay | `payment/CheckOut.java`, `V4__add_payments.sql` | Tests, also with the protection removed |
 | Only test cards accepted | `payment/PaymentDtos.java` | Tests with card-like numbers |
-| Plates kept out of logs | `application.properties`, `logging.level.org.hibernate.orm.jdbc.error` | Tests |
+| Plates kept out of logs | `application.properties`, `logging.level.*`; `common/ApiExceptionHandler.java` | Tests |
 | Lists limited to 500 rows | `PageResponse.java` | By hand |
 
-**Before any real use of login:** set `app.login.always-on=true`, `app.sample-users=false` and the cookie to `secure`. The sample password is in the project's settings on purpose, because the accounts are made up. The API documentation page stays open to everyone while login is on.
+**Before any real use of login:** set `app.login.always-on=true`, `app.sample-users=false` and the cookie to `secure`, and put the site's real name in `app.allowed-hosts`. The sample password is in the project's settings on purpose, because the accounts are made up. The API documentation page stays open to everyone while login is on.
 
 The policy in `index.html` allows inline styles and `ws:` for Angular's development server. Tighten both when it is hosted.
 

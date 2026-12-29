@@ -4,27 +4,59 @@ Status: current. Last checked in full: 29 December 2026.
 
 `./check.sh` runs everything automatic.
 
-| Suite | Where | Result on 0.5.0 |
+| Suite | Where | Result on 0.6.0 |
 | --- | --- | --- |
-| API with a real in-memory database: every rule in the spec | `backend/src/test`, 71 tests | Passed |
+| API with a real in-memory database: every rule in the spec | `backend/src/test`, 162 tests | Passed |
 | Simultaneous requests: 6 cars for one spot, one car for 6 spots, 10 rounds each | `ParkingApiTests` | Passed, exactly one wins each time |
 | Roles: every API call as nobody, attendant and admin | `LoginApiTests`. A new call without a role fails the test | Passed |
 | Sign-in with real cookies | `SessionCookieTests` | Passed |
 | API page: every call, parameter, field and error is described, and nothing is filled in beforehand | `ApiDescriptionTests` | Passed |
 | Prices: free time, started hours, daily limit, several days | `PricesTests`, 14 tests | Passed |
 | Payments: declined, price gone up, lost answer, failure after the charge, 6 payments at once for 10 rounds, only test cards | `PaymentApiTests`, 15 tests | Passed |
+| Input rules and strange requests, partly over real HTTP | `InputRulesApiTests`, `RawRequestTests`, `ApiExceptionHandlerTests` | Passed |
+| A crowd of sign-ins | `SignInLoadTests` | Passed |
 | Garage screen, with payment | `garage.spec.ts`, 15 tests | Passed |
 | Payments screen | `payments.spec.ts`, 3 tests | Passed |
 | Layout setup screen | `setup.spec.ts`, 7 tests | Passed |
 | Pages by role, ended session, retries, pop-ups | `session.spec.ts`, 10 tests | Passed |
 | Upgrade of a database already in use | `RemoveManagerRoleTests` for V3: users and history from before are kept. By hand: V2, V3 and V4 on the demo database, nothing else lost | Passed |
-| Speed of reads, one user, 49 spots | By hand, 60 calls each to three lists on the architect's Mac: slowest 95% mark 3.7 ms | Stale: measured on 0.3.0. No load test |
+| Load, up to 200 users | By hand, see below | Passed on the architect's Mac. Not tested on a server |
 | Known flaws, frontend packages | `npm audit` | Passed, none |
-| Known flaws, 109 Java packages | OSV database, by hand | Passed, none |
+| Known flaws, 97 Java packages in the built app | OSV database, by hand | Passed, none |
 | All journeys in the browser | By hand, in the app's built-in browser | Passed |
 | Accessibility | axe 4.14.1 WCAG A and AA rules on every page, by hand | Passed, no failures. Repeated for 0.5.0 on all six pages, with a payment open |
 | Phone width, 375 pixels | By hand | Passed on 0.5.0, no sideways scrolling on any page |
 | Script per page | Build report: 141 KB on the garage page, at most 196 KB on others, limit 250 KB | Passed |
+
+## Load, attack and penetration tests of 0.6.0
+
+Done on 29 December 2026 by AI agents on throwaway copies of the app: one for load, one for injection and cross-site attacks, one for access and payments. A fourth fixed what they found, a fifth reviewed and corrected the fixes. The lead then repeated the load runs and the main attacks on the final build. **This is not an independent penetration test,** which production still needs.
+
+**Load.** 500 spots, database in a file, no pause between requests, request limit lifted, load made on the same Mac. Target: 95% within 500 ms, under 1% failed.
+
+| Run | 95% within, before | After | Failed, before | After |
+| --- | --- | --- | --- | --- |
+| 50 users, short history | 86 ms | 28 ms | 0 | 0 |
+| 50 users, 157,000 to 170,000 records | 971 ms | 104 ms | 0 | 0 |
+| 200 users, 157,000 to 170,000 records | 3,795 ms | 365 ms | 5.5% | 0 |
+| 50 users fighting for 5 spots with 8 cars, payments on | | 10 ms | | 0 of 229,154 |
+
+The runs before and after used similar data, not the same data. After every fight: no spot with two cars, no car in two spots, no stay charged twice.
+
+**Attacks.** About 1,700 SQL injection attempts, 60 forged changes, planted scripts, every call with every role, about 36 ways around the address rules, 10 payments at once, cheating on amounts, stolen and old sessions: all refused or harmless.
+
+**Found and fixed.** None critical or high.
+
+| Level | Found | Proof of the fix |
+| --- | --- | --- |
+| Medium | Any host name was answered (D-027) | `anyOtherHostNameIsRefused` |
+| Medium | A broken plate search wrote the plate to the log (D-028) | `aBrokenPlateSearchNeverReachesTheLog` |
+| Medium | Lists slowed down with a long history | Load runs above. No automatic speed test |
+| Medium | 50 sign-ins at once used up 512 MB (D-029) | `SignInLoadTests` |
+| Low | Bad input answered 500 or was quietly changed, invisible names, YAML accepted, uneven error shape | `InputRulesApiTests`, `RawRequestTests` |
+| Low | Rare deadlock at check-out | Load runs: 0 in 751,700 requests. No automatic test |
+
+**Known and left:** three small points under Debt in BACKLOG.
 
 ## The API, checked point by point
 
@@ -56,7 +88,10 @@ Status: current. Last checked in full: 29 December 2026.
 | Same key for a repeated payment | `aLostAnswerIsAskedForAgainWithTheSameKey` and two others |
 | Unique rule: one charge per stay | `payingManyTimesAtOnceChargesOnce` |
 | Amount compared with the price | `aPriceThatHasGoneUpIsShownBeforeAnythingIsCharged` |
+| 0.6.0: host names, two log rules, the sign-in limit, the list of parked cars and its total | The matching test each time |
 | Limit of the free time | `everyStartedHourCostsUpToTheDailyLimit` |
+
+**Review of 0.6.0:** reviewed by a separate agent, which corrected five points, and read by the lead.
 
 **Review of 0.5.0:** read twice by its author. Using it by hand found a Pay button below the edge of a small screen and a phone header four rows high, both fixed. The API did not change. No second reviewer has read it.
 
@@ -66,7 +101,7 @@ Status: current. Last checked in full: 29 December 2026.
 
 **Review of 0.2.0:** the login change was read twice after it was built, once for bugs and once for security. It found three faults, each now fixed with a test. No second reviewer has read it.
 
-**Not covered:** automatic tests for the history and audit screens, automatic full journeys, other browsers, screen readers, load, PostgreSQL, code coverage, licence and secret scans.
+**Not covered:** automatic tests for the history and audit screens, automatic full journeys, other browsers, screen readers, load on a server or for more than a minute, PostgreSQL, code coverage, licence and secret scans.
 
 ## Which documents a change affects
 

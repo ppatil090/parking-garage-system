@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0, waiting for approval
+
+Load, attack and penetration tests, and fixes for what they found.
+
+- Only our own host names are answered, so another website cannot reach the API by pointing its name here
+- A broken plate search, a broken cookie or an unexpected error can no longer put a plate or a cookie in the log
+- Lists stay fast with a long history
+- At most 8 passwords are checked at once, so a crowd of sign-ins cannot use up the memory
+- Input is taken literally: spot 4.9 is refused, not turned into 4. JSON only, at most 1 MB
+- Names cannot hold invisible characters. A plate with ß is refused, not turned into SS
+- Every refusal by our code has the same shape. Far pages and broken characters answer 400, not 500
+- Fixed a rare database deadlock when one car is checked out several times at once
+
 ## 0.5.0, 29 December 2026
 
 - A more modern look on every page: light floors, a lamp over each bay, cars with their plate, rounded panels, and a header that stays in view

@@ -115,6 +115,18 @@ class LoginApiTests extends ApiTest {
         assertThat(lastAudit()).containsEntry("ACTION", "SIGN_IN_FAILED").containsEntry("SUBJECT", "Unknown user name");
     }
 
+    /** Half of a two-part character cannot be stored or hashed. */
+    @Test
+    void halfACharacterInANameOrPasswordIsRefused() throws Exception {
+        for (String half : new String[] {"\\ud800", "\\udc00", "\\udc00\\ud800"}) {
+            signIn("admin", "x" + half).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[0].field").value("password"));
+            signIn("admin" + half, "x").andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[0].field").value("username"));
+        }
+        signIn("admin", "\\ud83d\\ude97").andExpect(status().isUnauthorized());
+    }
+
     @Test
     void signingInStartsASessionAndSigningOutEndsIt() throws Exception {
         MockHttpSession session = (MockHttpSession) http.perform(signInRequest("Attendant ", password).with(csrf()))

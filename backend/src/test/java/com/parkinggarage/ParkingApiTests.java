@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -48,6 +49,28 @@ class ParkingApiTests extends ApiTest {
             checkOut(plate).andExpect(status().isOk());
         }
         get("/api/v1/parking-records?active=false&plate=" + plate).andExpect(jsonPath("$.total").value(3));
+    }
+
+    @Test
+    void theListOfParkedCarsHoldsOnlyThoseNewestFirst() throws Exception {
+        String gone = newPlate();
+        String older = newPlate();
+        String newer = newPlate();
+        checkIn(gone, newSpot());
+        checkIn(older, newSpot());
+        checkIn(newer, newSpot());
+        checkOut(gone);
+
+        String parked = "/api/v1/parking-records?active=true";
+        int total = JsonPath.read(get(parked + "&size=500").andExpect(jsonPath("$.items[0].licensePlate").value(newer))
+                .andExpect(jsonPath("$.items[1].licensePlate").value(older))
+                .andExpect(jsonPath("$.items[?(@.checkedOutAt != null)]", hasSize(0)))
+                .andReturn().getResponse().getContentAsString(), "$.total");
+        get(parked + "&size=1&page=1").andExpect(jsonPath("$.items[0].licensePlate").value(older))
+                .andExpect(jsonPath("$.items", hasSize(1))).andExpect(jsonPath("$.total").value(total));
+        checkOut(newer);
+        get(parked).andExpect(jsonPath("$.items[0].licensePlate").value(older))
+                .andExpect(jsonPath("$.total").value(total - 1));
     }
 
     @Test

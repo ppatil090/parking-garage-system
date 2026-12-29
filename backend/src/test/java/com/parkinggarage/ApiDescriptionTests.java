@@ -1,6 +1,8 @@
 package com.parkinggarage;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +15,15 @@ import tools.jackson.databind.json.JsonMapper;
 /** The API page explains every call, parameter and field. A new one without a description fails here. */
 @TestPropertySource(properties = "spring.datasource.url=jdbc:h2:mem:docs;MODE=PostgreSQL;DB_CLOSE_DELAY=-1")
 class ApiDescriptionTests extends ApiTest {
+
+    /** The rule for names is written in a form that only Java reads, and would stop tools that read the description. */
+    @Test
+    void theRuleForNamesIsDescribedInWordsOnly() throws Exception {
+        String name = "$.components.schemas.NameRequest.properties.name";
+        get("/v3/api-docs").andExpect(jsonPath(name + ".pattern").doesNotExist())
+                .andExpect(jsonPath(name + ".maxLength").value(50))
+                .andExpect(jsonPath(name + ".description", containsString("invisible")));
+    }
 
     @Test
     void everythingIsDescribed() throws Exception {

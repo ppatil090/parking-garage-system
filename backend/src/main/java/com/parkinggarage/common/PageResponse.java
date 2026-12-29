@@ -23,6 +23,11 @@ public record PageResponse<T>(
 
     /** Keeps the size within limits, so one request cannot ask for the whole database. */
     public static PageRequest request(int page, int size, Sort sort) {
-        return PageRequest.of(Math.max(page, 0), Math.clamp(size, 1, MAX_SIZE), sort);
+        PageRequest wanted = PageRequest.of(Math.max(page, 0), Math.clamp(size, 1, MAX_SIZE), sort);
+        // The database layer counts the rows to skip in an int.
+        if (wanted.getOffset() > Integer.MAX_VALUE) {
+            throw ApiException.badRequest("invalid_request", "There is no page this far away. Use a lower page number.");
+        }
+        return wanted;
     }
 }

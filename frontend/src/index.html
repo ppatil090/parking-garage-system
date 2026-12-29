@@ -8,8 +8,10 @@
     <!-- Only our own files may run or be called. ws: is for live reload during development. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws:; object-src 'none'; base-uri 'self'"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws:; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
+    <!-- Never tells another site which page a link was on. -->
+    <meta name="referrer" content="no-referrer" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   </head>
   <body>

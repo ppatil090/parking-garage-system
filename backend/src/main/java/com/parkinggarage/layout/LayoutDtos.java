@@ -12,11 +12,29 @@ public final class LayoutDtos {
     private static final String SPOT_NUMBER = "[A-Za-z0-9-]{1,10}";
     private static final String SPOT_NUMBER_HELP = "Use 1 to 10 letters, digits or hyphens for the spot number.";
 
+    /**
+     * The invisible joiners U+200C and U+200D change how letters connect in Hindi, Persian and others, so they are
+     * allowed between two such letters. Between Latin letters they show nothing.
+     */
+    private static final String JOINED_LETTER = "[\\p{L}\\p{M}&&\\P{IsLatin}]";
+    private static final String STRAY_JOINER = "(?<!" + JOINED_LETTER + ")[\\u200C\\u200D]|[\\u200C\\u200D](?!"
+            + JOINED_LETTER + ")";
+
+    /**
+     * Letters of any language, digits, signs and the ordinary space. Not allowed: control, invisible and broken
+     * characters (C), other spaces and line breaks (Z), and the few letters and marks that show nothing. With
+     * them, two names could look the same, or a name could look empty.
+     */
+    private static final String VISIBLE = "(?!.*(?:" + STRAY_JOINER + "))"
+            + "[ \\u200C\\u200D[^\\p{C}\\p{Z}\\u034F\\u115F\\u1160\\u17B4\\u17B5\\u180B-\\u180F"
+            + "\\u2800\\u3164\\uFE00-\\uFE0F\\uFFA0\\x{E0100}-\\x{E01EF}]]*";
+
     private LayoutDtos() {}
 
     public record NameRequest(
-            @Schema(description = "The name to show. 1 to 50 characters. Spaces at the ends are removed", example = "Level 4")
+            @Schema(description = "The name to show. 1 to 50 characters. Spaces at the ends are removed, and invisible characters are refused", example = "Level 4")
             @NotBlank(message = "Enter a name.")
+            @Pattern(regexp = VISIBLE, message = "The name holds a character that cannot be seen. Type it again.")
             @Size(max = 50, message = "Use at most 50 characters for the name.") String name) {
 
         public NameRequest {

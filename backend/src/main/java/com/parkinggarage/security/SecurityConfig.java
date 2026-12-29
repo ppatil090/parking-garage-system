@@ -9,7 +9,10 @@ import static org.springframework.http.HttpMethod.PUT;
 import com.parkinggarage.common.FailureFilter;
 import jakarta.servlet.DispatcherType;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -35,6 +38,10 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
 import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.firewall.HttpFirewall;
+import org.springframework.security.web.firewall.RequestRejectedHandler;
+import org.springframework.security.web.firewall.StrictHttpFirewall;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /** Who may do what. The rules apply only while login is on; see {@link LoginSwitch}. */
@@ -76,6 +83,8 @@ public class SecurityConfig {
                 .requireCsrfProtectionMatcher(r -> CsrfFilter.DEFAULT_CSRF_MATCHER.matches(r) && login.isOn()));
 
         http.securityContext(c -> c.securityContextRepository(contexts));
+        // A plate search is part of the web address, so the browser must not pass the address on.
+        http.headers(h -> h.referrerPolicy(r -> r.policy(ReferrerPolicy.NO_REFERRER)));
         http.requestCache(c -> c.disable());
         http.logout(c -> c.disable()); // SessionController signs out.
         http.exceptionHandling(e -> e
@@ -85,6 +94,23 @@ public class SecurityConfig {
         http.addFilterBefore(new FailureFilter(failures), SecurityContextHolderFilter.class);
         http.addFilterAfter(new RateLimitFilter(limiter), SecurityContextHolderFilter.class);
         return http.build();
+    }
+
+    /**
+     * Another website can point its own name at this computer, and the browser then treats our answers as that
+     * website's own (DNS rebinding). The request still carries the other name, so only our own names are answered.
+     */
+    @Bean
+    HttpFirewall firewall(@Value("${app.allowed-hosts}") Set<String> allowedHosts) {
+        StrictHttpFirewall firewall = new StrictHttpFirewall();
+        firewall.setAllowedHostnames(name -> allowedHosts.contains(name.toLowerCase(Locale.ROOT)));
+        return firewall;
+    }
+
+    /** What the firewall refuses gets the same error shape as everything else. */
+    @Bean
+    RequestRejectedHandler refusals(@Qualifier("handlerExceptionResolver") HandlerExceptionResolver failures) {
+        return (request, response, e) -> failures.resolveException(request, response, null, e);
     }
 
     /** Allows everyone while login is off. While it is on, asks for this role or a higher one. */
@@ -122,7 +148,9 @@ public class SecurityConfig {
 
     @Bean
     CookieCsrfTokenRepository csrfTokens() {
-        return CookieCsrfTokenRepository.withHttpOnlyFalse();
+        CookieCsrfTokenRepository tokens = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        tokens.setCookieCustomizer(c -> c.sameSite("Strict"));
+        return tokens;
     }
 
     /** At sign-in the session gets a new number and a new token, so an old, stolen one is worthless. */

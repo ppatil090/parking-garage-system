@@ -12,8 +12,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.Locale;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -40,6 +43,9 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "3. Login", description = "Login is off at first. While it is on, every call needs a signed-in user with the right role.")
 public class SessionController {
 
+    /** Refuses half of a two-part character (a lone surrogate), which cannot be stored or hashed. */
+    private static final String WHOLE_CHARACTERS = "[^\\p{Cs}]*";
+
     /** user is null when nobody is signed in. */
     public record SessionResponse(
             @Schema(description = "true while login is on") boolean loginRequired,
@@ -53,9 +59,11 @@ public class SessionController {
     public record SignInRequest(
             @Schema(description = "User name. Capitals do not matter", example = "attendant")
             @NotBlank(message = "Enter your user name.")
+            @Pattern(regexp = WHOLE_CHARACTERS, message = "This user name holds a character that is not valid.")
             @Size(max = 50, message = "This user name is too long.") String username,
-            @Schema(description = "Password")
+            @Schema(description = "Password", example = "your password")
             @NotBlank(message = "Enter your password.")
+            @Pattern(regexp = WHOLE_CHARACTERS, message = "This password holds a character that is not valid.")
             @Size(max = 200, message = "This password is too long.") String password) {
 
         /** Keeps the password out of logs if this object is ever printed. */
@@ -68,6 +76,12 @@ public class SessionController {
     public record LoginSettingRequest(
             @Schema(description = "true switches login on, false switches it off", example = "true")
             @NotNull(message = "Say whether login is required.") Boolean required) {}
+
+    /** Each password check needs 16 MB of memory, so a crowd at the door must not be checked all at once. */
+    private static final int CHECKS_AT_ONCE = 8;
+    private static final int LONGEST_WAIT_SECONDS = 2;
+
+    private final Semaphore checks = new Semaphore(CHECKS_AT_ONCE, true); // First come, first served.
 
     private final LoginSwitch login;
     private final RateLimiter limiter;
@@ -115,8 +129,7 @@ public class SessionController {
 
         Authentication user;
         try {
-            user = signInCheck.authenticate(
-                    UsernamePasswordAuthenticationToken.unauthenticated(username, body.password()));
+            user = check(username, body.password());
         } catch (BadCredentialsException e) {
             // People sometimes type a password in the name field, so only known names are recorded.
             events.publishEvent(new AuditNotice(AuditAction.SIGN_IN_FAILED,
@@ -134,6 +147,27 @@ public class SessionController {
         contexts.saveContext(context, request, response);
         events.publishEvent(new AuditNotice(AuditAction.SIGNED_IN));
         return session();
+    }
+
+    /** Known and unknown names wait in the same line, so waiting does not tell which names exist. */
+    private Authentication check(String username, String password) {
+        try {
+            if (!checks.tryAcquire(LONGEST_WAIT_SECONDS, TimeUnit.SECONDS)) {
+                throw tooManyAtOnce();
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw tooManyAtOnce();
+        }
+        try {
+            return signInCheck.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(username, password));
+        } finally {
+            checks.release();
+        }
+    }
+
+    private static ApiException tooManyAtOnce() {
+        return ApiException.unavailable("too_busy", "Many people are signing in right now. Try again in a moment.");
     }
 
     @DeleteMapping("/session")

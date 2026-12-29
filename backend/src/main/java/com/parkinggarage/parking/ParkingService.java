@@ -14,6 +14,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -70,10 +72,16 @@ public class ParkingService {
     /** Newest first. */
     @Transactional(readOnly = true)
     public PageResponse<ParkingRecordResponse> list(String plate, Boolean active, int page, int size) {
-        String wanted = plate == null || plate.isBlank() ? null : LicensePlate.normalise(plate);
-        Sort newestFirst = Sort.by(Sort.Direction.DESC, "checkedInAt", "id");
-        return PageResponse.of(records.search(wanted, active, PageResponse.request(page, size, newestFirst)),
-                ParkingRecordResponse::of);
+        PageRequest wanted = PageResponse.request(page, size, Sort.by(Sort.Direction.DESC, "checkedInAt", "id"));
+        Page<ParkingRecord> found;
+        if (plate != null && !plate.isBlank()) {
+            found = records.searchPlate(LicensePlate.normalise(plate), active, wanted);
+        } else if (Boolean.TRUE.equals(active)) {
+            found = records.findParkedNow(wanted);
+        } else {
+            found = records.search(active, wanted);
+        }
+        return PageResponse.of(found, ParkingRecordResponse::of);
     }
 
     /** Names the record, not the plate: the audit log must not become a second store of plates. */

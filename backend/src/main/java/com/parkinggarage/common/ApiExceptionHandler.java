@@ -6,6 +6,7 @@ import com.parkinggarage.security.CurrentUser;
 import com.parkinggarage.security.TooManyRequestsException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
@@ -25,6 +26,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.firewall.RequestRejectedException;
 import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.transaction.TransactionTimedOutException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -107,9 +109,19 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.FORBIDDEN, "not_allowed", "Your role does not allow this.");
     }
 
+    /**
+     * Refused by Spring's firewall, or unreadable for the server, such as %zz. The exception repeats what was
+     * sent, which can be a plate, so its message is neither logged nor returned.
+     */
+    @ExceptionHandler({RequestRejectedException.class, InvalidParameterException.class})
+    ProblemDetail unreadable(Exception e) {
+        return problem(HttpStatus.BAD_REQUEST, "invalid_request",
+                "The address, the host name or a value in this request is not valid.");
+    }
+
     @ExceptionHandler(Exception.class)
     ProblemDetail unexpected(Exception e) {
-        log.error("Unexpected error", e);
+        log.error("Unexpected error: {}", withoutMessages(e));
         return problem(HttpStatus.INTERNAL_SERVER_ERROR, "internal_error",
                 "Something went wrong on our side. Try again.");
     }
@@ -147,13 +159,26 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return response;
     }
 
+    /** What failed and where. Messages are left out, because they can repeat input, such as a plate. */
+    private static String withoutMessages(Throwable e) {
+        StringBuilder text = new StringBuilder();
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            text.append(t.getClass().getName());
+            for (StackTraceElement place : t.getStackTrace()) {
+                text.append("\n\tat ").append(place);
+            }
+            text.append("\ncaused by: ");
+        }
+        return text.append("nothing further").toString();
+    }
+
     private static ResponseEntity<ProblemDetail> retryLater(HttpStatus status, long seconds, String code,
             String message) {
         return ResponseEntity.status(status).header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds))
                 .body(problem(status, code, message));
     }
 
-    private static ProblemDetail problem(HttpStatus status, String code, String message) {
+    static ProblemDetail problem(HttpStatusCode status, String code, String message) {
         ProblemDetail p = ProblemDetail.forStatusAndDetail(status, message);
         p.setProperty("code", code);
         return p;

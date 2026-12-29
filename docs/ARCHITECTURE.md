@@ -20,7 +20,7 @@ Each request goes through the same layers:
 | Repository | Database queries | `parking/ParkingRecordRepository.java` |
 | Database | Last line of defence: unique and check rules | `db/migration/V1__create_garage.sql` |
 
-Before a controller is reached, `security/SecurityConfig.java` runs these steps: find the session, count the request (`RateLimitFilter`), check the page token, check the role. The last two apply only while login is on.
+Before a controller is reached, `security/SecurityConfig.java` runs these steps: refuse a strange address or host name, find the session, count the request (`RateLimitFilter`), check the page token, check the role. The last two apply only while login is on.
 
 Entities never leave the service. The JSON shapes are separate records in `LayoutDtos.java`, `ParkingDtos.java` and `PaymentDtos.java`, so the tables can change without breaking callers.
 
@@ -46,9 +46,11 @@ If step 2 or 3 fails, the payment stays pending and the answer is 503. The next 
 
 **Waiting.** 2 seconds for a locked row, 3 for a free connection, 5 for a whole change. Then the answer is 503 and nothing is saved. The website waits 10 seconds, so the server answers first.
 
-**Errors** (`common/ApiExceptionHandler.java`): every refusal has the RFC 9457 shape with a `code`, a `detail` in plain words, and `errors` for input fields. Unexpected errors are logged and answered without internal detail.
+**Long lists.** The search queries use left joins, so the database starts at the newest records and looks up their spots. With ordinary joins it sorted the whole history for every page. A plate search and the cars parked now have their own queries, so each can use its index (`parking/ParkingRecordRepository.java`).
 
-**Settings** (`application.properties`): `app.sample-data` fills an empty database, `spring.datasource.*` chooses the database, `server.address` keeps the API on this computer, `app.login.always-on` removes the login switch, `app.sample-users` creates the made-up users, `app.rate-limit.*` sets the limits, `app.payment.*` sets the prices. No secrets exist.
+**Errors** (`common/ApiExceptionHandler.java`): every refusal has the RFC 9457 shape with a `code`, a `detail` in plain words, and `errors` for input fields. Unexpected errors are answered without internal detail, and logged without their message, because it can repeat a plate. `common/ErrorPage.java` gives the same shape to failures outside our code. Tomcat answers a few unreadable requests itself, with a plain page.
+
+**Settings** (`application.properties`): `app.sample-data` fills an empty database, `spring.datasource.*` chooses the database, `server.address` keeps the API on this computer, `app.allowed-hosts` lists the names the API answers to, `app.login.always-on` removes the login switch, `app.sample-users` creates the made-up users, `app.rate-limit.*` sets the limits, `app.payment.*` sets the prices. No secrets exist.
 
 ## Frontend
 

@@ -1,6 +1,6 @@
 # Product requirements: Parking Garage Management System
 
-Status: Approved by the architect (D-020, and D-025 for payments). Items marked (proposal) still need the client's answer. Describes version 0.5.0, which changed only the look since 0.4.0. Last checked in full against the code and tests: 29 December 2026.
+Status: Approved by the architect (D-020, and D-025 for payments). Items marked (proposal) still need the client's answer. Describes version 0.6.0. Last checked in full against the code and tests: 29 December 2026.
 
 This document says **why** the product exists, **what** it must do and **how we know it works**. The exact behaviour, with acceptance criteria for each journey, is in `SPEC.md`. If the two disagree about behaviour, `SPEC.md` wins.
 
@@ -14,7 +14,7 @@ Where a statement comes from:
 
 The client owns a parking garage and needs a web API and a website to manage its spots and to track cars as they come and go **[brief]**.
 
-Version 0.5.0 does everything the brief requires. It also adds history, optional sign-in with two roles, an audit log, and optional payment at check-out through a dummy gateway. It runs on one computer with made-up data, and it is **not ready for real use**: section 8 lists what must come first.
+Version 0.6.0 does everything the brief requires. It also adds history, optional sign-in with two roles, an audit log, and optional payment at check-out through a dummy gateway. It runs on one computer with made-up data, and it is **not ready for real use**: section 8 lists what must come first.
 
 ## 2. The problem
 
@@ -44,7 +44,7 @@ The brief states the need but not the pain behind it, so this table is a (propos
 | --- | --- | --- | --- |
 | G1 | Occupancy is always right | No spot ever holds two cars, and no car two spots, even at the same moment | Passed: simultaneous check-ins, exactly one wins every time |
 | G2 | The API and the website both cover the whole brief | Every **[brief]** requirement in section 6 works in both | Passed |
-| G3 | It feels immediate | 95% of API answers within 500 ms | Partial: 4 ms for reads, one user, 49 spots, on the architect's Mac. Not tested under load |
+| G3 | It feels immediate | 95% of API answers within 500 ms | Passed on the architect's Mac: 95% within 28 ms with 50 users and 500 spots, and within 104 ms with 170,000 records of history. Not tested on a server |
 | G4 | Pages stay light | Under 250 KB of compressed script | Passed: 141 KB on the garage page, at most 196 KB elsewhere |
 | G5 | Everyone can use it | No WCAG A or AA failure found by an automatic scan, and usable on a phone | Passed. Not tested with a screen reader |
 
@@ -143,7 +143,7 @@ Details: `SPEC.md` (targets), `SECURITY_COMPLIANCE.md` (threats and defences), `
 
 | Stage | What it means | Contents |
 | --- | --- | --- |
-| **Now: 0.5.0** | Demonstration on one computer, made-up data | Sections 6 and 7 |
+| **Now: 0.6.0** | Demonstration on one computer, made-up data | Sections 6 and 7 |
 | **Next: real use in one garage** (proposal) | Real plates and real staff. All of it is needed first | Sign-in always on, through the company's own accounts with two-factor. A way to manage users. PostgreSQL, hosting, backups and a tested restore. Automatic deletion of old records. Legal advice on licence plates. Independent security test. If drivers pay: a real provider, refunds, receipts and tax advice |
 | **Then: connected systems** (proposal) | Other internal systems use the API | A separate account with narrow rights for each system. Agreed limits and notice of changes |
 | **Later, if needed** (proposal) | Growth | Items from section 5, chosen from what the client learns in use |
