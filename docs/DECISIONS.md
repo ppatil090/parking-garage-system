@@ -126,7 +126,12 @@ How: choose a floor, bay or spot, then change it in the panel beside the plan. D
 Where: `frontend/src/app/setup/`, `frontend/src/app/shared/plan.css`
 
 ### D-018: The code is to be pushed to a remote repository
-2026-12-29, Accepted, not done yet. Decided by: architect, with the approval to merge 0.1.0 to 0.3.0 into main
+2026-12-29, Partly replaced by D-019. The approval to merge 0.1.0 to 0.3.0 into main stands; the push was never done. Decided by: architect
 Why: not given
 Replaces: D-010, once there is a remote. Until then the repository is still only on the architect's Mac
 Open: which remote, and who can see it (Q7)
+
+### D-019: The repository stays local after all
+2026-12-29, Accepted. Decided by: architect, when asked where to push
+Why: not given. D-010 says it is only for local use
+Replaces: the push in D-018. D-010 stands, with its risk: no copy exists outside this Mac
