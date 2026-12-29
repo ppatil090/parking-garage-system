@@ -177,7 +177,7 @@ Accepts: D-021 to D-024, and these assumptions: attendants can see the list of p
 Known gaps at approval: no load test, no other browsers, no second reviewer
 
 ### D-026: A more modern look: a new-build garage instead of an old one
-2026-12-29, Accepted for a more modern look, Proposed for this design. Decided by: architect asked for it; the design is Claude's proposal
+2026-12-29, Accepted, with the design, as 0.5.0. Decided by: architect, who asked for it and merges `build/modern-look`; the design was Claude's proposal
 Why: not given
 How: light floors instead of dark slabs, a lamp over each bay as in new garages, cars seen from above with their plate, rounded panels, a light page header that stays in view, and buttons instead of a menu to choose a floor. While a payment is open it has the panel to itself, so the Pay button stays in view. The words and the rules stay the same
 Replaces: "The garage colours and sign lettering stay" in D-024, for the colours only. Ant Design, Tailwind and the sign lettering stay

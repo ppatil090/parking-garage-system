@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0, waiting for approval
+## 0.5.0, 29 December 2026
 
 - A more modern look on every page: light floors, a lamp over each bay, cars with their plate, rounded panels, and a header that stays in view
 - Floors are chosen with buttons instead of a menu, and a bar shows how much of the garage is free
