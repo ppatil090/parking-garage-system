@@ -6,15 +6,15 @@ Status: current. Last checked in full: 29 December 2026.
 
 | Suite | Where | Result on 0.3.0 |
 | --- | --- | --- |
-| API with a real in-memory database: every rule in the spec | `backend/src/test`, 40 tests | Passed |
+| API with a real in-memory database: every rule in the spec | `backend/src/test`, 41 tests | Passed |
 | Simultaneous requests: 6 cars for one spot, one car for 6 spots, 10 rounds each | `ParkingApiTests` | Passed, exactly one wins each time |
-| Roles: every API call as nobody, attendant, manager and admin | `LoginApiTests`. A new call without a role fails the test | Passed |
+| Roles: every API call as nobody, attendant and admin | `LoginApiTests`. A new call without a role fails the test | Passed |
 | Sign-in with real cookies | `SessionCookieTests` | Passed |
 | API page: every call, parameter, field and error is described, and nothing is filled in beforehand | `ApiDescriptionTests` | Passed |
 | Garage screen | `garage.spec.ts`, 10 tests | Passed |
 | Layout setup screen | `setup.spec.ts`, 7 tests | Passed |
-| Pages by role, ended session, retries, pop-ups | `session.spec.ts`, 11 tests | Passed |
-| Upgrade of a database already in use | By hand: V2 on the demo database, nothing lost | Passed |
+| Pages by role, ended session, retries, pop-ups | `session.spec.ts`, 10 tests | Passed |
+| Upgrade of a database already in use | `RemoveManagerRoleTests` for V3: users and history from before are kept. By hand: V2 and V3 on the demo database, nothing else lost | Passed |
 | Known flaws, frontend packages | `npm audit` | Passed, none |
 | Known flaws, 109 Java packages | OSV database, by hand | Passed, none |
 | All journeys in the browser | By hand, in the app's built-in browser | Passed |

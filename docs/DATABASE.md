@@ -1,6 +1,6 @@
 # Database
 
-Status: current. Last checked in full against `V1__create_garage.sql` and `V2__add_login_and_audit.sql`: 29 December 2026.
+Status: current. Last checked in full against `V1__create_garage.sql`, `V2__add_login_and_audit.sql` and `V3__remove_manager_role.sql`: 29 December 2026.
 
 | Table | Holds | Rules |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ Status: current. Last checked in full against `V1__create_garage.sql` and `V2__a
 | `bay` | `id`, `floor_id`, `name` | Name is unique on its floor |
 | `spot` | `id`, `bay_id`, `spot_number`, `status`, `version` | Number is unique in its bay. Status is AVAILABLE or OCCUPIED |
 | `parking_record` | `id`, `license_plate`, `spot_id`, `checked_in_at`, `checked_out_at`, `active_spot_id`, `active_plate` | See below |
-| `app_user` | `id`, `username`, `password_hash`, `role` | Name is unique and in small letters. Role is ATTENDANT, MANAGER or ADMIN |
+| `app_user` | `id`, `username`, `password_hash`, `role` | Name is unique and in small letters. Role is ATTENDANT or ADMIN |
 | `login_setting` | `id`, `login_required` | Exactly one row |
 | `audit_event` | `id`, `happened_at`, `username`, `role`, `action`, `subject` | The app only adds and reads. The name is copied, not linked, so an entry outlives its user |
 

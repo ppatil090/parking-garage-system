@@ -9,7 +9,6 @@ Source: the written brief. Items marked **[brief]** are required by it. Everythi
 A garage owner needs to manage parking spots and track cars as they enter and leave **[brief]**.
 
 - **Attendant:** checks cars in and out, and sees what is free.
-- **Garage manager:** the same as an attendant while login is on, until the architect decides what else (Q5).
 - **Admin:** sets up floors, bays and spots, switches login on and off, and reads the audit log.
 - **Other internal systems:** will call the API later **[brief]**. Not connected in this version.
 
@@ -29,7 +28,7 @@ The build session is 2 hours, followed by a 1-hour conversation in which the arc
 6. Parking history, searchable by licence plate
 7. Made-up sample data, so the demo starts with a filled garage
 8. Automated tests, API documentation page that describes every call, parameter and field, health check
-9. Login that can be switched on and off for the whole application, with three roles
+9. Login that can be switched on and off for the whole application, with two roles
 10. Audit log while login is on, for the admin
 11. Pop-up messages for results and problems
 
@@ -102,7 +101,6 @@ Lists are paginated. Every error has one format (RFC 9457 problem details): a st
 | Role | May do |
 | --- | --- |
 | Attendant | See the garage, check in and out, change a spot's status, search history |
-| Manager | The same as an attendant at present (D-012) |
 | Admin | Also add, rename and delete floors, bays and spots, read the audit log and switch login off |
 
 | Status | Meaning | Who changes it |

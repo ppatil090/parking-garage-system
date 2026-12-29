@@ -4,7 +4,7 @@
 
 - Layout setup explains how to add, rename and delete, and works on the floor plan
 - Spots can be renamed on the website
-- While login is on, only an admin can change the layout (was manager and admin)
+- While login is on, only an admin can change the layout. The manager role and its made-up user are removed
 - The garage page shows free spots per floor, marks spots taken by hand, and moves to the right form when a spot is chosen
 - The API page has a guide, and describes every call, parameter, field and error. It also works while login is on
 

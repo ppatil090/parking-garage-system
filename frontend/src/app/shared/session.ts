@@ -5,7 +5,7 @@ import { catchError, throwError } from 'rxjs';
 import { GarageApi, Role, SessionState } from './garage-api';
 import { Toasts } from './toasts';
 
-const ROLES: Role[] = ['attendant', 'manager', 'admin'];
+const ROLES: Role[] = ['attendant', 'admin'];
 
 /**
  * Whether login is on, and who is signed in. It decides what the website shows. The API makes the

@@ -53,7 +53,7 @@ The policy in `index.html` allows inline styles and `ws:` for Angular's developm
 
 ## What to say about security in production
 
-In order: (1) replace our own accounts with OAuth 2.0 sign-in through the company's identity provider, with short-lived tokens; (2) roles for attendant and manager, and a separate narrow scope for each connected system; (3) HTTPS and an API gateway if the company already runs one; (4) rate limits shared by all servers; (5) the audit trail copied to a separate store; (6) encrypted PostgreSQL with backups and a restore drill; (7) scans on every change and an outside penetration test.
+In order: (1) replace our own accounts with OAuth 2.0 sign-in through the company's identity provider, with short-lived tokens; (2) roles for attendant and admin, and a separate narrow scope for each connected system; (3) HTTPS and an API gateway if the company already runs one; (4) rate limits shared by all servers; (5) the audit trail copied to a separate store; (6) encrypted PostgreSQL with backups and a restore drill; (7) scans on every change and an outside penetration test.
 
 Target: OWASP ASVS Level 2.
 

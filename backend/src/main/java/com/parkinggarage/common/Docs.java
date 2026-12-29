@@ -54,7 +54,6 @@ public class Docs {
             | Role | May do |
             | --- | --- |
             | attendant | Read, check in and out, change a spot's status |
-            | manager | The same as an attendant at present |
             | admin | Also add, rename and delete floors, bays and spots, read the audit log and switch login off |
 
             Other programs must keep both cookies, and send the value of `XSRF-TOKEN` back in the header

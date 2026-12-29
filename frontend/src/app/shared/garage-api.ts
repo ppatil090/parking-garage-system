@@ -41,7 +41,7 @@ export interface Page<T> {
   total: number;
 }
 
-export type Role = 'attendant' | 'manager' | 'admin';
+export type Role = 'attendant' | 'admin';
 
 export interface SessionState {
   loginRequired: boolean;

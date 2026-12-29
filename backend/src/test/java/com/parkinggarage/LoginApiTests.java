@@ -98,8 +98,6 @@ class LoginApiTests extends ApiTest {
                 .andExpect(status().isOk());
         as(Role.ATTENDANT, HttpMethod.PATCH, "/api/v1/spots/" + spot, "{\"number\":\"99\"}")
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("not_allowed"));
-        as(Role.MANAGER, HttpMethod.PATCH, "/api/v1/spots/" + spot, "{\"number\":\"98\"}")
-                .andExpect(status().isForbidden());
         as(Role.ADMIN, HttpMethod.PATCH, "/api/v1/spots/" + spot, "{\"number\":\"99\"}")
                 .andExpect(status().isOk());
     }
@@ -116,15 +114,15 @@ class LoginApiTests extends ApiTest {
 
     @Test
     void signingInStartsASessionAndSigningOutEndsIt() throws Exception {
-        MockHttpSession session = (MockHttpSession) http.perform(signInRequest("Manager ", password).with(csrf()))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.user.role").value("manager"))
+        MockHttpSession session = (MockHttpSession) http.perform(signInRequest("Attendant ", password).with(csrf()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.user.role").value("attendant"))
                 .andReturn().getRequest().getSession();
 
         http.perform(MockMvcRequestBuilders.get("/api/v1/spots").session(session)).andExpect(status().isOk());
         http.perform(MockMvcRequestBuilders.delete(SESSION).session(session).with(csrf()))
                 .andExpect(status().isNoContent());
         assertThat(session.isInvalid()).isTrue();
-        assertThat(lastAudit()).containsEntry("ACTION", "SIGNED_OUT").containsEntry("USERNAME", "manager");
+        assertThat(lastAudit()).containsEntry("ACTION", "SIGNED_OUT").containsEntry("USERNAME", "attendant");
     }
 
     /** Uses the real cookie, the way the website does. */
@@ -161,7 +159,7 @@ class LoginApiTests extends ApiTest {
                 .andExpect(jsonPath("$.loginRequired").value(true));
         assertThat(lastAudit()).containsEntry("ACTION", "LOGIN_SWITCHED_ON").containsEntry("USERNAME", "not signed in");
 
-        as(Role.MANAGER, HttpMethod.PUT, path, "{\"required\":false}").andExpect(status().isForbidden());
+        as(Role.ATTENDANT, HttpMethod.PUT, path, "{\"required\":false}").andExpect(status().isForbidden());
         get(SESSION).andExpect(jsonPath("$.loginRequired").value(true));
 
         as(Role.ADMIN, HttpMethod.PUT, path, "{\"required\":false}").andExpect(status().isOk())

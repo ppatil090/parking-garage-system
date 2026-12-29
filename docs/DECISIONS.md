@@ -88,11 +88,12 @@ Replaces: D-002
 Where: `security/LoginSwitch.java`, `security/SecurityConfig.java`
 Risk: while login is off, anyone who can reach the app can do everything except read the audit log. `app.login.always-on=true` removes the switch, and must be set before any real use
 
-### D-012: Three roles. Only an admin can change the layout, switch login off or read the audit log
-2026-12-29, Partly accepted. Decided by: architect, that only an admin changes the layout, which includes renaming spots (was manager and admin). The rest is Proposed
-Why: reason for admin only not given
-How: attendant parks cars, changes a status and searches history. Admin also changes the layout, reads the audit log and has the switch. Manager can now do no more than an attendant; whether to keep that role is open (Q5).
-Risk: the person who changes the layout can also switch login off. Both are recorded, and the app cannot change or delete entries. Anyone can switch login on, because while it is off nobody is known
+### D-012: Two roles, attendant and admin. Only an admin can change the layout, switch login off or read the audit log
+2026-12-29, Accepted. Decided by: architect, that only an admin changes the layout, which includes renaming spots (was manager and admin), and that the manager role goes (was three roles)
+Why: reason for admin only not given. With that rule, a manager could do no more than an attendant
+How: attendant parks cars, changes a status and searches history. Admin also changes the layout, reads the audit log and has the switch.
+Risk: the person who changes the layout can also switch login off. Both are recorded, and the app cannot change or delete entries.
+Where: `security/SecurityConfig.java`, `db/migration/V3__remove_manager_role.sql`, which turns any other manager into an attendant Anyone can switch login on, because while it is off nobody is known
 
 ### D-013: Sign-in with a session cookie and our own accounts
 2026-12-29, Proposed. Decided by: waiting for the architect

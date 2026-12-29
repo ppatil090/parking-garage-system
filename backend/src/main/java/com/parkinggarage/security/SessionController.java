@@ -48,7 +48,7 @@ public class SessionController {
 
     public record UserResponse(
             @Schema(description = "User name", example = "attendant") String username,
-            @Schema(description = "attendant, manager or admin", example = "attendant") String role) {}
+            @Schema(description = "attendant or admin", example = "attendant") String role) {}
 
     public record SignInRequest(
             @Schema(description = "User name. Capitals do not matter", example = "attendant")

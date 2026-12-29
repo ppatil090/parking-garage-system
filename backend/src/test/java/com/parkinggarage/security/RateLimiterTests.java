@@ -49,7 +49,7 @@ class RateLimiterTests {
         limiter.countSignIn("admin");
         limiter.countSignIn("admin");
         assertThatThrownBy(() -> limiter.countSignIn("admin")).isInstanceOf(TooManyRequestsException.class);
-        assertThatCode(() -> limiter.countSignIn("manager")).doesNotThrowAnyException();
+        assertThatCode(() -> limiter.countSignIn("someone")).doesNotThrowAnyException();
     }
 
     @Test
