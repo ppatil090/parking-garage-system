@@ -165,7 +165,7 @@ Where: `payment/PaymentGateway.java`, `payment/DummyGateway.java`
 ### D-024: Ant Design for components and icons, Tailwind for CSS
 2026-12-29, Accepted. Decided by: architect
 Why: not given
-How: NG-ZORRO 22.2.1, the Angular edition of Ant Design, with its icons, and Tailwind 4.3.5. Both are MIT and support Angular 22. The garage colours and sign lettering stay as the theme of both. Less, a build tool (Apache 2.0), is needed to colour Ant. Only the Ant parts in use are loaded: 25 KB of styles instead of about 65
+How: NG-ZORRO 22.2.1, the Angular edition of Ant Design, with its icons, and Tailwind 4.3.5. Both are MIT and support Angular 22. The garage colours (partly replaced by D-026) and sign lettering stay as the theme of both. Less, a build tool (Apache 2.0), is needed to colour Ant. Only the Ant parts in use are loaded: 25 KB of styles instead of about 65
 Exceptions: Ant's drop-down menu and switch do not tell screen readers what they are, which breaks our accessibility target. The browser's own menu and our own switch are used instead, with Ant's look
 Replaces: the hand-written styles and controls described in DESIGN_SYSTEM
 Where: `frontend/src/ant.less`, `frontend/src/styles.css`, `frontend/src/app/shared/icons.ts`
@@ -175,3 +175,10 @@ Where: `frontend/src/ant.less`, `frontend/src/styles.css`, `frontend/src/app/sha
 Why: not given
 Accepts: D-021 to D-024, and these assumptions: attendants can see the list of payments; pop-ups are at the bottom left; refunds, receipts and a way to settle an unconfirmed payment whose car has left come later
 Known gaps at approval: no load test, no other browsers, no second reviewer
+
+### D-026: A more modern look: a new-build garage instead of an old one
+2026-12-29, Accepted for a more modern look, Proposed for this design. Decided by: architect asked for it; the design is Claude's proposal
+Why: not given
+How: light floors instead of dark slabs, a lamp over each bay as in new garages, cars seen from above with their plate, rounded panels, a light page header that stays in view, and buttons instead of a menu to choose a floor. While a payment is open it has the panel to itself, so the Pay button stays in view. The words and the rules stay the same
+Replaces: "The garage colours and sign lettering stay" in D-024, for the colours only. Ant Design, Tailwind and the sign lettering stay
+Where: `frontend/src/styles.css`, `frontend/src/ant.less`, `docs/DESIGN_SYSTEM.md`

@@ -49,7 +49,7 @@ const ACTIONS: Record<string, string> = {
     <p class="mt-2 text-ink-soft">
       What people did while login was on. Entries cannot be changed or deleted here.
     </p>
-    <form class="my-4 flex flex-wrap items-center gap-x-3 gap-y-2" (ngSubmit)="show(0)">
+    <form class="my-6 flex flex-wrap items-center gap-x-3 gap-y-2" (ngSubmit)="show(0)">
       <label for="who">User name</label>
       <input
         nz-input
@@ -77,7 +77,12 @@ const ACTIONS: Record<string, string> = {
     } @else if (result(); as r) {
       <p role="status">{{ r.total }} {{ r.total === 1 ? 'entry' : 'entries' }}</p>
       @if (r.items.length) {
-        <div class="mt-2 overflow-x-auto" tabindex="0" role="region" aria-label="Audit entries">
+        <div
+          class="panel mt-3 overflow-x-auto"
+          tabindex="0"
+          role="region"
+          aria-label="Audit entries"
+        >
           <nz-table nzTemplateMode [nzShowPagination]="false" class="whitespace-nowrap">
             <thead>
               <tr>

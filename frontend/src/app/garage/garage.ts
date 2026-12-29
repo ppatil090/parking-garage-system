@@ -94,6 +94,10 @@ export class Garage {
   );
   protected readonly occupiedCount = computed(() => this.spots().length - this.available().length);
   protected readonly floors = computed(() => groupByFloor(this.spots()));
+  protected readonly floorChoices = computed(() => [
+    { id: null, name: 'All floors' },
+    ...this.floors().map(({ id, name }) => ({ id, name })),
+  ]);
   protected readonly shownFloors = computed(() =>
     groupByFloor(
       this.spots().filter(

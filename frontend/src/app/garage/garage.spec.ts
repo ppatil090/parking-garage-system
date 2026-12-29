@@ -154,6 +154,7 @@ describe('Garage', () => {
     await openPayment();
     expect(toasts()).toEqual([]);
     expect(page.querySelector('.payment')?.textContent).toContain('₹150');
+    expect(button('Check in')).toBeUndefined();
     button('Pay ₹150 and check out').click();
     await settle();
     const request = http.expectOne('/api/v1/check-outs');
@@ -204,6 +205,7 @@ describe('Garage', () => {
     button('Cancel').click();
     await settle();
     expect(page.querySelector('.payment')).toBeNull();
+    expect(button('Check in')).toBeDefined();
     expect(page.querySelector<HTMLInputElement>('#plate-out')!.value).toBe('DEMO1');
   });
 
@@ -228,6 +230,20 @@ describe('Garage', () => {
   it('says how many spots are free on each floor', async () => {
     await answerLoad([spot(1, 'available'), spot(2, 'occupied')], [car]);
     expect(page.querySelector('.floor h2')?.textContent).toContain('1 of 2 available');
+  });
+
+  it('shows one floor when its button is chosen, and all of them again', async () => {
+    await answerLoad([
+      spot(1, 'available'),
+      { ...spot(3, 'available'), floorId: 2, floor: 'Level 2' },
+    ]);
+    button('Level 2').click();
+    await settle();
+    expect(stalls().map((s) => s.textContent)).toEqual(['3available']);
+    expect(button('Level 2').getAttribute('aria-pressed')).toBe('true');
+    button('All floors').click();
+    await settle();
+    expect(stalls()).toHaveLength(2);
   });
 
   it('explains an empty garage', async () => {

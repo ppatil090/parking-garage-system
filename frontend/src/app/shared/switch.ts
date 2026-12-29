@@ -15,7 +15,7 @@ import { Component, input, output } from '@angular/core';
       {{ text() }}
       <span
         aria-hidden="true"
-        class="ant-switch border border-paint"
+        class="ant-switch border-0"
         [class]="on() ? 'ant-switch-checked bg-go' : 'bg-ink-soft'"
         ><span class="ant-switch-handle"></span
       ></span>

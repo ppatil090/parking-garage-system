@@ -1,23 +1,29 @@
 <h1>Layout setup</h1>
-<p class="mt-2 mb-4">
+<p class="mt-2 mb-6 text-ink-soft">
   A floor holds bays, and a bay holds parking spots. Choose one on the plan to change it.
 </p>
 <dl class="guide mb-6 grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-x-8 gap-y-4">
   <div>
-    <dt class="font-sign text-[1.0625rem]">Add</dt>
+    <dt class="font-sign text-[1.0625rem]">
+      <nz-icon nzType="plus" class="text-sign" aria-hidden="true" /> Add
+    </dt>
     <dd class="m-0 max-w-96">
       Choose a dashed outline: "Add spot" in a bay, "Add bay" on a floor, or "Add floor" under the
       last floor.
     </dd>
   </div>
   <div>
-    <dt class="font-sign text-[1.0625rem]">Rename</dt>
+    <dt class="font-sign text-[1.0625rem]">
+      <nz-icon nzType="edit" class="text-sign" aria-hidden="true" /> Rename
+    </dt>
     <dd class="m-0 max-w-96">
       Choose a spot, or "Edit" beside a floor or bay. Type the new name or number, then save it.
     </dd>
   </div>
   <div>
-    <dt class="font-sign text-[1.0625rem]">Delete</dt>
+    <dt class="font-sign text-[1.0625rem]">
+      <nz-icon nzType="delete" class="text-sign" aria-hidden="true" /> Delete
+    </dt>
     <dd class="m-0 max-w-96">
       Choose it the same way, then "Delete". Delete a bay's spots before the bay, and a floor's bays
       before the floor.
@@ -36,7 +42,7 @@
               nz-button
               nzType="text"
               type="button"
-              class="text-paint! underline aria-pressed:border-marking!"
+              class="text-sign! aria-pressed:border-sign! aria-pressed:bg-sign-light!"
               [id]="'floor-' + floor.id"
               [attr.aria-pressed]="isChosen('floor', floor.id)"
               (click)="choose('floor', floor.id)"
@@ -53,7 +59,7 @@
                 nz-button
                 nzType="text"
                 type="button"
-                class="text-paint! underline aria-pressed:border-marking!"
+                class="text-sign! aria-pressed:border-sign! aria-pressed:bg-sign-light!"
                 [id]="'bay-' + bay.id"
                 [attr.aria-pressed]="isChosen('bay', bay.id)"
                 (click)="choose('bay', bay.id)"
@@ -73,12 +79,12 @@
                     [attr.aria-pressed]="isChosen('spot', spot.id)"
                     (click)="choose('spot', spot.id)"
                   >
-                    <span class="grid justify-items-center"
+                    <span class="grid"
                       ><span class="sr-only">Spot </span
                       ><span class="font-sign text-xl font-bold">{{ spot.number }}</span>
                       @if (spot.status === 'occupied') {
                         <span class="sr-only">, </span
-                        ><span class="text-[0.8125rem]">occupied</span>
+                        ><span class="text-[0.8125rem] text-ink-soft">occupied</span>
                       }
                     </span>
                   </button>
@@ -87,7 +93,7 @@
               <li>
                 <button
                   type="button"
-                  class="stall planned h-19 place-content-center border-b-0"
+                  class="planned h-19 px-2!"
                   [id]="'add-spot-' + bay.id"
                   [attr.aria-pressed]="isChosen('add-spot', bay.id)"
                   (click)="choose('add-spot', bay.id)"
@@ -100,7 +106,7 @@
           }
           <button
             type="button"
-            class="planned text-paint"
+            class="planned"
             [id]="'add-bay-' + floor.id"
             [attr.aria-pressed]="isChosen('add-bay', floor.id)"
             (click)="choose('add-bay', floor.id)"
@@ -114,7 +120,7 @@
       }
       <button
         type="button"
-        class="planned aria-pressed:border-sign!"
+        class="planned"
         id="add-floor-0"
         [attr.aria-pressed]="isChosen('add-floor', 0)"
         (click)="choose('add-floor', 0)"

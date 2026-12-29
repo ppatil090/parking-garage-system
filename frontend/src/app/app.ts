@@ -20,18 +20,25 @@ import { ToastList, Toasts } from './shared/toasts';
   ],
   template: `
     <header
-      class="flex min-h-16 flex-wrap items-center gap-x-8 gap-y-1 bg-sign px-gutter py-2 text-paint"
+      class="z-5 flex min-h-16 flex-wrap items-center gap-x-8 gap-y-1 border-b border-line bg-panel px-gutter py-2 min-[56rem]:sticky min-[56rem]:top-0"
     >
-      <span class="font-sign text-[1.375rem] font-bold">Parking garage</span>
-      <nav aria-label="Main" class="flex flex-wrap">
+      <span class="flex items-center gap-2.5 font-sign text-xl font-bold"
+        ><img src="favicon.svg" alt="" class="size-8" />Parking garage</span
+      >
+      <nav
+        aria-label="Main"
+        class="flex flex-wrap max-[56rem]:order-last max-[56rem]:-mx-2 max-[56rem]:w-[calc(100%+1rem)] min-[56rem]:gap-1"
+      >
         @for (link of links(); track link.to) {
           <a
-            class="flex items-center gap-2 border-b-3 border-transparent px-3 py-2.5 text-paint hover:text-paint hover:underline"
+            class="flex min-h-11 items-center gap-2 rounded-lg px-2 text-ink-soft min-[56rem]:px-3 transition-colors hover:bg-concrete hover:text-ink"
             [routerLink]="link.to"
-            routerLinkActive="border-marking!"
+            routerLinkActive="bg-sign-light! font-semibold text-sign!"
             ariaCurrentWhenActive="page"
             [routerLinkActiveOptions]="{ exact: true }"
-            ><nz-icon [nzType]="link.icon" aria-hidden="true" />{{ link.text }}</a
+            ><nz-icon class="max-[56rem]:hidden!" [nzType]="link.icon" aria-hidden="true" />{{
+              link.text
+            }}</a
           >
         }
       </nav>
@@ -51,13 +58,13 @@ import { ToastList, Toasts } from './shared/toasts';
               , {{ user.role }}
             }
           </span>
-          <button nz-button nzGhost type="button" [disabled]="busy()" (click)="signOut()">
+          <button nz-button type="button" [disabled]="busy()" (click)="signOut()">
             <nz-icon nzType="logout" aria-hidden="true" />Sign out
           </button>
         }
       </div>
     </header>
-    <main class="max-w-[82rem] px-gutter pt-6 pb-12"><router-outlet /></main>
+    <main class="mx-auto max-w-[86rem] px-gutter pt-8 pb-12"><router-outlet /></main>
     <app-toasts />
   `,
 })

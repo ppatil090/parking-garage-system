@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0, waiting for approval
+
+- A more modern look on every page: light floors, a lamp over each bay, cars with their plate, rounded panels, and a header that stays in view
+- Floors are chosen with buttons instead of a menu, and a bar shows how much of the garage is free
+- While a payment is open, the check-in form steps aside so the Pay button stays in view
+- Shorter header on phones
+
 ## 0.4.0, 29 December 2026
 
 - Payment at check-out through a dummy gateway, with three test cards. It can be switched on and off, and is off at first

@@ -3,34 +3,46 @@
 @import 'tailwindcss/preflight.css' layer(base);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
-/* Colours and type come from a parking garage: concrete, asphalt, road paint and signs.
-   Each name works in Tailwind classes, such as bg-asphalt. ant.less repeats the ones Ant needs. */
+/* Colours and type come from a new parking garage: sealed concrete, white panels, a blue sign,
+   and a lamp over each bay. Each name works in Tailwind classes, such as bg-panel.
+   ant.less repeats the ones Ant needs. */
 @theme {
   --color-*: initial;
-  --color-concrete: #e8e7e3;
-  --color-concrete-dark: #c4c3bd;
-  --color-asphalt: #33383e;
-  --color-asphalt-light: #454b52;
-  --color-ink: #1f2429;
-  --color-ink-soft: #50565d;
-  --color-paint: #f8f7f3;
-  --color-sign: #0a4d8c;
-  --color-marking: #f2c230;
-  --color-stop: #a3231c;
-  --color-go: #1d6239;
+  --color-concrete: #edf0f4;
+  --color-line: #ccd4dd;
+  --color-panel: #fcfdfe;
+  --color-ink: #17212c;
+  --color-ink-soft: #4b5866;
+  --color-sign: #1650c9;
+  --color-sign-light: #e4ecfc;
+  --color-car: #31435a;
+  --color-stop: #b8261c;
+  --color-go: #12804a;
   /* DIN is the lettering of road signs. */
   --font-sign: 'DIN Alternate', 'Bahnschrift', 'Roboto Condensed', 'Arial Narrow', sans-serif;
   --spacing-gutter: clamp(1rem, 4vw, 2.5rem);
+  --animate-park: park 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+
+  /* A car drives into its bay. */
+  @keyframes park {
+    from {
+      transform: translateY(110%);
+    }
+  }
 }
 
 @layer components {
+  /* Room for the header that stays in view, so it never hides what has the focus. */
+  html {
+    @apply min-[56rem]:scroll-pt-24;
+  }
   h1,
   h2,
   h3 {
     @apply m-0 font-sign leading-tight font-bold text-inherit;
   }
   h1 {
-    @apply text-3xl;
+    @apply text-4xl tracking-tight;
   }
   h2 {
     @apply text-[1.375rem];
@@ -52,13 +64,16 @@
   }
   /* Ant pads cells but not a heading that starts a row. */
   tbody th {
-    @apply border-b border-concrete-dark p-4!;
+    @apply border-b border-line px-4 py-3!;
   }
   tbody td {
-    @apply border-concrete-dark!;
+    @apply border-line! py-3!;
+  }
+  tbody tr:last-child > * {
+    @apply border-b-0!;
   }
   select.ant-input {
-    @apply min-h-11;
+    @apply min-h-11 appearance-none bg-[url('/chevron.svg')] bg-size-[1rem] bg-position-[right_0.75rem_center] bg-no-repeat pr-9;
   }
   .ant-checkbox-wrapper,
   .ant-radio-wrapper {
@@ -68,41 +83,61 @@
   .ant-radio {
     @apply top-0;
   }
+  .ant-checkbox-inner {
+    @apply rounded-sm;
+  }
+  .ant-tag {
+    @apply rounded-full px-3 font-semibold;
+  }
   :focus-visible {
     @apply outline-3 outline-offset-2 outline-sign;
   }
 
-  /* The floor plan with a panel beside it, shared by the garage and layout setup pages. */
-  .plan {
-    @apply mt-2 grid items-start gap-8 min-[56rem]:grid-cols-[minmax(0,1fr)_20rem];
-  }
+  /* A white surface for things that belong together. */
+  .panel,
+  .floor,
   .plan > aside {
-    @apply top-4 grid gap-4 max-[56rem]:-order-1 min-[56rem]:sticky;
-  }
-  .panel-part {
-    @apply grid gap-2 border-t border-ink-soft pt-4;
+    @apply rounded-2xl border border-line bg-panel;
   }
 
-  /* A floor is a stretch of asphalt. White paint separates the stalls. */
-  .floor {
-    @apply mb-6 bg-asphalt px-5 pt-4 pb-5 text-paint;
+  /* The floor plan with a panel beside it, shared by the garage and layout setup pages. */
+  .plan {
+    @apply mt-6 grid items-start gap-6 min-[56rem]:grid-cols-[minmax(0,1fr)_21rem];
   }
-  .floor :focus-visible,
-  header :focus-visible {
-    @apply outline-marking;
+  .plan > aside {
+    @apply top-22 grid gap-5 p-5 max-[56rem]:-order-1 min-[56rem]:sticky min-[56rem]:max-h-[calc(100vh-6.5rem)] min-[56rem]:overflow-y-auto;
+  }
+  .panel-part {
+    @apply grid gap-2 border-t border-line pt-5 first:border-t-0 first:pt-0;
+  }
+
+  .floor {
+    @apply mb-6 p-5;
   }
   .stalls {
-    @apply mt-2 grid list-none grid-cols-[repeat(auto-fill,minmax(6.25rem,1fr))] gap-y-4 p-0;
+    @apply mt-2 grid list-none grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-x-2 gap-y-4 p-0;
   }
+  /* A bay: painted on three sides, open where the car drives in. */
   .stall {
-    @apply relative grid w-full cursor-pointer justify-items-center border-3 border-b-0 border-paint px-2 pt-1.5 pb-2 text-paint hover:bg-asphalt-light focus-visible:z-2;
+    @apply relative grid w-full cursor-pointer overflow-clip rounded-t-xl border-2 border-b-0 border-line px-2.5 pt-2 text-left text-ink transition-colors hover:border-sign hover:bg-sign-light;
   }
   .stall[aria-pressed='true'] {
-    @apply z-1 border-marking shadow-[inset_0_-3px_var(--color-marking)];
+    @apply border-sign bg-sign-light;
+  }
+  /* The lamp over a bay. The status is also written in words. */
+  .lamp {
+    @apply absolute top-3.5 right-3 size-2.5 rounded-full bg-go data-[taken=true]:bg-stop;
+  }
+  /* A car from above: its windscreen, then its number plate. */
+  .car {
+    @apply grid w-full gap-1.5 self-end rounded-t-2xl bg-car px-1.5 pt-2.5 pb-1.5 motion-safe:animate-park;
+  }
+  .car::before {
+    @apply mx-1.5 h-2.5 rounded-t-lg rounded-b-sm bg-line content-[''];
   }
 
   /* A dashed outline is a place that has not been painted yet. */
   .planned {
-    @apply min-h-11 w-full cursor-pointer border-2 border-dashed border-current px-4 py-2 font-semibold aria-pressed:border-marking;
+    @apply min-h-11 w-full cursor-pointer rounded-xl border-2 border-dashed border-ink-soft px-4 py-2 font-semibold text-ink transition-colors hover:border-sign hover:bg-sign-light aria-pressed:border-sign aria-pressed:bg-sign-light;
   }
 }

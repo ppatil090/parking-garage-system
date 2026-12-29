@@ -25,7 +25,7 @@ const PAGE_SIZE = 20;
   ],
   template: `
     <h1>History</h1>
-    <form class="my-4 flex flex-wrap items-center gap-x-3 gap-y-2" (ngSubmit)="show(0)">
+    <form class="my-6 flex flex-wrap items-center gap-x-3 gap-y-2" (ngSubmit)="show(0)">
       <label for="plate">Licence plate</label>
       <input
         nz-input
@@ -51,7 +51,12 @@ const PAGE_SIZE = 20;
     } @else if (result(); as r) {
       <p role="status">{{ r.total }} {{ r.total === 1 ? 'record' : 'records' }}</p>
       @if (r.items.length) {
-        <div class="mt-2 overflow-x-auto" tabindex="0" role="region" aria-label="Parking records">
+        <div
+          class="panel mt-3 overflow-x-auto"
+          tabindex="0"
+          role="region"
+          aria-label="Parking records"
+        >
           <nz-table nzTemplateMode [nzShowPagination]="false" class="whitespace-nowrap">
             <thead>
               <tr>

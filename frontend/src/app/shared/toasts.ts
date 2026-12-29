@@ -59,7 +59,7 @@ export class Toasts {
         @for (toast of toasts.all(); track toast.id) {
           @if (toast.good === good) {
             <nz-alert
-              class="pointer-events-auto mt-2 block"
+              class="pointer-events-auto mt-2 block rounded-[10px] shadow-lg"
               nzShowIcon
               [nzType]="good ? 'success' : 'error'"
               [nzMessage]="toast.text"

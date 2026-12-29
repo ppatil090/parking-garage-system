@@ -27,30 +27,32 @@ const PAGE_SIZE = 20;
   template: `
     <h1>Payments</h1>
     @if (setting(); as s) {
-      <div class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2">
-        <p>
-          @if (s.required) {
-            Payments are on. Drivers pay at check-out.
-          } @else {
-            Payments are off. Every check-out is free.
+      <div class="panel mt-6 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <p class="text-lg font-semibold">
+            @if (s.required) {
+              Payments are on. Drivers pay at check-out.
+            } @else {
+              Payments are off. Every check-out is free.
+            }
+          </p>
+          @if (session.can('admin')) {
+            <app-switch text="Payments" [on]="s.required" [disabled]="busy()" (change)="toggle()" />
           }
+        </div>
+        <p class="mt-2 max-w-prose text-ink-soft">
+          While payments are on, the first {{ s.freeMinutes }} minutes are free. After that a stay
+          costs {{ rupees(s.pricePerHourPaise) }} for each started hour, counted from check-in, and
+          at most {{ rupees(s.maxPerDayPaise) }} for each 24 hours. The gateway is a dummy, so no
+          money moves.
         </p>
-        @if (session.can('admin')) {
-          <app-switch text="Payments" [on]="s.required" [disabled]="busy()" (change)="toggle()" />
-        }
       </div>
-      <p class="mt-2 max-w-prose text-ink-soft">
-        While payments are on, the first {{ s.freeMinutes }} minutes are free. After that a stay
-        costs {{ rupees(s.pricePerHourPaise) }} for each started hour, counted from check-in, and at
-        most {{ rupees(s.maxPerDayPaise) }} for each 24 hours. The gateway is a dummy, so no money
-        moves.
-      </p>
     }
 
     @if (problem()) {
       <app-load-problem [text]="problem()" (retry)="load()" />
     } @else if (result(); as r) {
-      <label class="my-4 flex items-center gap-3"
+      <label class="my-6 flex items-center gap-3"
         >Show
         <select
           class="ant-input w-auto! font-normal"
@@ -66,7 +68,7 @@ const PAGE_SIZE = 20;
       </label>
       <p role="status">{{ r.total }} {{ r.total === 1 ? 'payment' : 'payments' }}</p>
       @if (r.items.length) {
-        <div class="mt-2 overflow-x-auto" tabindex="0" role="region" aria-label="Payments">
+        <div class="panel mt-3 overflow-x-auto" tabindex="0" role="region" aria-label="Payments">
           <nz-table nzTemplateMode [nzShowPagination]="false" class="whitespace-nowrap">
             <thead>
               <tr>

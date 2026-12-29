@@ -4,7 +4,7 @@ Status: current. Last checked in full: 29 December 2026.
 
 `./check.sh` runs everything automatic.
 
-| Suite | Where | Result on 0.4.0 |
+| Suite | Where | Result on 0.5.0 |
 | --- | --- | --- |
 | API with a real in-memory database: every rule in the spec | `backend/src/test`, 71 tests | Passed |
 | Simultaneous requests: 6 cars for one spot, one car for 6 spots, 10 rounds each | `ParkingApiTests` | Passed, exactly one wins each time |
@@ -13,7 +13,7 @@ Status: current. Last checked in full: 29 December 2026.
 | API page: every call, parameter, field and error is described, and nothing is filled in beforehand | `ApiDescriptionTests` | Passed |
 | Prices: free time, started hours, daily limit, several days | `PricesTests`, 14 tests | Passed |
 | Payments: declined, price gone up, lost answer, failure after the charge, 6 payments at once for 10 rounds, only test cards | `PaymentApiTests`, 15 tests | Passed |
-| Garage screen, with payment | `garage.spec.ts`, 14 tests | Passed |
+| Garage screen, with payment | `garage.spec.ts`, 15 tests | Passed |
 | Payments screen | `payments.spec.ts`, 3 tests | Passed |
 | Layout setup screen | `setup.spec.ts`, 7 tests | Passed |
 | Pages by role, ended session, retries, pop-ups | `session.spec.ts`, 10 tests | Passed |
@@ -22,8 +22,8 @@ Status: current. Last checked in full: 29 December 2026.
 | Known flaws, frontend packages | `npm audit` | Passed, none |
 | Known flaws, 109 Java packages | OSV database, by hand | Passed, none |
 | All journeys in the browser | By hand, in the app's built-in browser | Passed |
-| Accessibility | axe 4.14.1 WCAG A and AA rules on every page, by hand | Passed, no failures. Repeated for 0.4.0 on all six pages, with a payment open |
-| Phone width, 375 pixels | By hand | Passed on 0.4.0 for the garage, payments and sign-in pages. The rest is Stale since the new look |
+| Accessibility | axe 4.14.1 WCAG A and AA rules on every page, by hand | Passed, no failures. Repeated for 0.5.0 on all six pages, with a payment open |
+| Phone width, 375 pixels | By hand | Passed on 0.5.0, no sideways scrolling on any page |
 | Script per page | Build report: 141 KB on the garage page, at most 196 KB on others, limit 250 KB | Passed |
 
 ## The API, checked point by point
@@ -57,6 +57,8 @@ Status: current. Last checked in full: 29 December 2026.
 | Unique rule: one charge per stay | `payingManyTimesAtOnceChargesOnce` |
 | Amount compared with the price | `aPriceThatHasGoneUpIsShownBeforeAnythingIsCharged` |
 | Limit of the free time | `everyStartedHourCostsUpToTheDailyLimit` |
+
+**Review of 0.5.0:** read twice by its author. Using it by hand found a Pay button below the edge of a small screen and a phone header four rows high, both fixed. The API did not change. No second reviewer has read it.
 
 **Review of 0.4.0:** read twice by its author, for bugs and for security. Using it by hand found faults the tests cannot see, all fixed: dark headings on the dark floor, a pop-up over the pay button, menus lower than 44 pixels. No second reviewer has read it.
 

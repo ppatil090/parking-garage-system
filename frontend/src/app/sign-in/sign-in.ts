@@ -12,8 +12,8 @@ import { Toasts } from '../shared/toasts';
   selector: 'app-sign-in',
   imports: [FormsModule, NzButtonModule, NzInputDirective, NzIconDirective],
   template: `
-    <h1>Sign in</h1>
-    <form class="mt-4 grid max-w-80 gap-2" (ngSubmit)="signIn()">
+    <form class="panel mx-auto mt-[8vh] grid max-w-96 gap-2 p-8" (ngSubmit)="signIn()">
+      <h1 class="mb-3">Sign in</h1>
       <label for="username">User name</label>
       <input
         nz-input
