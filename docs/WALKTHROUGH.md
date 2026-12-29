@@ -2,6 +2,8 @@
 
 ## Nine-minute demo
 
+Check first that login and payments are both off. Steps 1 to 4 and 7 show the scope of the brief. Steps 5 and 6 are extras.
+
 1. **Garage page.** 40 spots free, 8 taken. Tick "Available only".
 2. **Check in** a car to a free spot. Try the same plate again: refused, and the message names the spot.
 3. **Check out** by clicking the car. Open **History**: both times are there.

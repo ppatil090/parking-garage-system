@@ -36,7 +36,7 @@ Where: `SECURITY_COMPLIANCE.md`
 
 ### D-003: Java with Spring Boot for the backend, Angular for the frontend
 2026-12-29, Accepted (was proposed as Python with FastAPI). Decided by: architect
-Why: not given
+Why: the brief allows any language or framework and suggests the one you are most fluent in. The architect's work experience is in Java, Spring Boot and Angular (not given at first; given by the architect on 29 December 2026)
 Options considered: Python with FastAPI, Claude's proposal; Next.js with Supabase, the kit's default
 Where: `backend/pom.xml`, `frontend/package.json`
 
@@ -82,7 +82,7 @@ Risk: no copy exists outside this Mac
 
 ### D-011: Login can be switched on and off, for the whole application
 2026-12-29, Accepted. Decided by: architect
-Why: not given
+Why: for demonstration only. Login is not part of the brief. The switch lets the application be shown in the scope of the brief, with login off, and with the extra, with login on (not given at first; given by the architect on 29 December 2026)
 How: a switch on the website changes a setting that the server stores and enforces. On: every page and call needs a signed-in user with the right role. Off: the application works without login, as before
 Replaces: D-002
 Where: `security/LoginSwitch.java`, `security/SecurityConfig.java`
@@ -143,7 +143,7 @@ How: `PRD.md` holds the problem, users, goals, priorities, release plan and ques
 
 ### D-021: Drivers pay at check-out, and payments can be switched off
 2026-12-29, Accepted. Decided by: architect. Payments were out of scope in the spec and the PRD until now
-Why: not given
+Why: an extra feature, added by the architect. Payments are not part of the brief. The switch has the same purpose as in D-011: with payments off, check-out works as the brief describes (not given at first; given by the architect on 29 December 2026)
 How: the first 15 minutes are free. After that ₹50 for each started hour, counted from check-in, and at most ₹400 for each 24 hours. The amounts are settings. A declined payment leaves the car checked in. Payments are off at first, so check-out works as the brief describes. While login is on, only an admin can switch them
 Options considered: a price per hour without a limit; one flat price; paying before check-out, as at a pay station; paying at check-in; payments always on
 Where: `payment/`, `app.payment.*` in `application.properties`
