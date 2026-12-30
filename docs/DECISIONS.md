@@ -75,7 +75,7 @@ Where: `~/Library/Java/JavaVirtualMachines/temurin-25.jdk`, `~/.local/share/node
 Accepts: the nine assumptions in `SPEC.md` and decisions D-004 to D-007
 
 ### D-010: The repository stays on the architect's Mac and is never pushed
-2026-12-29, Accepted. Decided by: architect
+2026-12-29, Partly replaced by D-030: a copy may be shared as a folder. Still never pushed. Accepted. Decided by: architect
 Why: it is only for local use
 Where: `~/Desktop/parking-garage`, with no remote
 Risk: no copy exists outside this Mac
@@ -202,3 +202,12 @@ Where: `common/WebConfig.java`, `common/ApiExceptionHandler.java`, `layout/Layou
 Why: each check needs about 16 MB on purpose, to make guessing expensive. Fifty at once used up a server with 512 MB
 How: the ninth waits up to 2 seconds, then gets 503 and can try again
 Where: `security/SessionController.java`
+
+### D-030: A copy of the project is shared as one folder, and starts with a double-click
+2026-12-30, Accepted. Decided by: architect. How it starts was Claude's proposal
+Why: so that people can read the code and try the application, beside the presentation, for the discussion
+How: the folder holds the code, documents, prompts, skills and a finished build. The start file runs the API and the built website under one address, on that computer only. It needs Java 21 or newer, but not Node or Maven. Data is kept in memory, so each start is fresh. The repository's history is not included, because it holds an email address
+Options considered: asking people to install Java 25 and Node 26 and start two programs, which is still possible from the code; putting Java itself in the folder, which needs one large copy for each kind of computer
+Replaces: D-010 in part
+Risk: once shared, a copy cannot be taken back. It must hold made-up data only
+Where: `demo/`, `build-demo.sh`

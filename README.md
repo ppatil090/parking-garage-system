@@ -20,6 +20,10 @@ Needs Java 25 and Node 26. On the architect's Mac, both are already installed an
 
 The first start fills the garage with sample cars. To start again from the sample data, stop the backend and delete `backend/data`.
 
+## Share it
+
+`./build-demo.sh <new folder>` makes a folder that starts with a double-click and needs only Java 21 or newer (D-030).
+
 ## Login
 
 Login starts switched off. The switch at the top right turns it on for everyone. Only an admin can turn it off again.
@@ -51,4 +55,5 @@ Payments start switched off, and check-out is free. Switch them on at the top of
 | `backend/src/main/java/com/parkinggarage/common` | Error format, paging |
 | `backend/src/main/resources/db/migration` | Database tables and rules |
 | `frontend/src/app` | One folder per screen, and `shared` for API calls |
+| `demo` | The double-click start for a shared copy |
 | `docs` | Product requirements (start with `PRD.md`), spec, architecture, decisions, security, tests, walkthrough |

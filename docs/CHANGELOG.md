@@ -1,5 +1,9 @@
 # Changelog
 
+## Demo folder, 30 December 2026
+
+- `build-demo.sh` makes a folder that starts the finished application with a double-click and needs only Java 21 (D-030). The application itself is unchanged
+
 ## 0.6.0, 29 December 2026
 
 Load, attack and penetration tests, and fixes for what they found.

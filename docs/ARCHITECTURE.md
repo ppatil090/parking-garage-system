@@ -75,6 +75,10 @@ State is held in Angular signals inside each screen. After each change the garag
 
 `/api-docs` is made from the code, so it cannot fall behind. The guide at the top and the errors every call shares are in `common/Docs.java`. Each call and parameter is described beside its method in the controllers, and each field in the `*Dtos.java` files. A new one without a description fails `ApiDescriptionTests`.
 
+## Demo folder
+
+`build-demo.sh` makes a folder for people who only want to try the application (D-030). `demo/StartDemo.java` starts the API on a free port with a database in memory, serves the built website on port 4200, or another free one, passes API calls on as the Angular development server does, and opens the browser. It listens on 127.0.0.1 only. It is for demonstrations, not for hosting.
+
 ## How it would be deployed (Proposal)
 
 1. Put both behind one HTTPS address: Angular's built files from a CDN or web server, `/api` to Spring Boot.
