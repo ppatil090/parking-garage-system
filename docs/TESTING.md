@@ -28,6 +28,20 @@ Status: current. Last checked in full: 29 December 2026.
 | Phone width, 375 pixels | By hand | Passed on 0.5.0, no sideways scrolling on any page |
 | Script per page | Build report: 141 KB on the garage page, at most 196 KB on others, limit 250 KB | Passed |
 
+## The 197 tests by area
+
+Counted from the test reports of 0.6.0.
+
+| Area | Tests | Where |
+| --- | --- | --- |
+| Strange or wrong input | 87 | `InputRulesApiTests` 56, `RawRequestTests` 30, `ApiExceptionHandlerTests` 1 |
+| Website screens | 35 | `garage.spec.ts` 15, `session.spec.ts` 10, `setup.spec.ts` 7, `payments.spec.ts` 3 |
+| Payments and prices | 29 | `PaymentApiTests` 15, `PricesTests` 14 |
+| Parking and layout | 19 | `ParkingApiTests` 11, `LayoutApiTests` 8 |
+| Login and roles | 15 | `LoginApiTests` 12, `AlwaysOnTests`, `SessionCookieTests` and `SignInLoadTests` 1 each |
+| Limits and failures | 8 | `ResilienceApiTests` 4, `RateLimiterTests` 3, `RateLimitApiTests` 1 |
+| API page, upgrade, sample data | 4 | `ApiDescriptionTests` 2, `RemoveManagerRoleTests` 1, `SampleDataTests` 1 |
+
 ## Load, attack and penetration tests of 0.6.0
 
 Done on 29 December 2026 by AI agents on throwaway copies of the app: one for load, one for injection and cross-site attacks, one for access and payments. A fourth fixed what they found, a fifth reviewed and corrected the fixes. The lead then repeated the load runs and the main attacks on the final build. **This is not an independent penetration test,** which production still needs.

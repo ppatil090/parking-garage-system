@@ -89,7 +89,8 @@ They worked on throwaway copies with made-up data. **The limit:** all five are t
 
 | Read in this order | What it is |
 | --- | --- |
-| [1-rules-and-prompts](1-rules-and-prompts) | The standard, and one prompt for each stage from idea to release. `STANDARD.md` is the rulebook. `documentation-harness.md` is the earlier prompt that the documentation rules grew from |
+| [STANDARD.md](../docs/STANDARD.md) | The rulebook that every prompt and skill follows |
+| [1-rules-and-prompts](1-rules-and-prompts) | One prompt for each stage from idea to release. `documentation-harness.md` is the earlier prompt that the documentation rules grew from |
 | [2-skills](2-skills) | The same rules as four skills that Claude Code loads by itself: start, connect, build, release |
 | [CLAUDE.md](../CLAUDE.md) | The rules in force for this project |
 | [3-build-requests.md](3-build-requests.md) | What the engineer asked for, in order |

@@ -160,7 +160,7 @@ No dates are set. The full list of work is in `BACKLOG.md`.
 | Someone types a real card number | Card data where it must not be | There is no field for one, and the API accepts only the names of three test cards |
 | The payment service stays away | Cars that owe money cannot leave | An admin switches payments off. Unconfirmed payments stay on the list |
 | One admin has both the layout and the sign-in switch | One person holds much power | While sign-in is on, both are recorded, and the app cannot change or delete those entries |
-| All code is on one computer (D-010) | It could be lost | Accepted by the architect. A backup is advised |
+| The code is on GitHub (D-031), but no check runs there and main is not protected | A mistake could reach main unnoticed | All checks run with one command before each release. Checks on a server come first in section 8 |
 
 ## 10. Questions for the client
 

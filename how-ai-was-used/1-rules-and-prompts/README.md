@@ -1,6 +1,6 @@
 # Production prompts
 
-Six prompts that set up and run a production-grade application build. They share one rulebook, `STANDARD.md`. Its first rule applies to every prompt: the documents grow with the code. You never run a separate documentation prompt.
+Six prompts that set up and run a production-grade application build. They share one rulebook, `STANDARD.md`, which is kept in [docs](../../docs/STANDARD.md) here. Its first rule applies to every prompt: the documents grow with the code. You never run a separate documentation prompt.
 
 | Order | Prompt | Use it | Ends when |
 | --- | --- | --- | --- |

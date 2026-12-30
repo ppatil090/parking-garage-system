@@ -48,12 +48,6 @@ See it in [the check-in diagram](DIAGRAMS.md#4-check-in-and-two-people-wanting-o
 - **A parked car blocks "mark as free"** (D-005). Otherwise the spot would show as free with a car still recorded in it.
 - **A spot's status is stored, not worked out.** Staff can mark a spot by hand, so a spot can be taken with no car on record.
 
-## Short answers
+## More questions
 
-**What if the payment works but the check-out fails?** The payment stays pending and the car stays in. The next try sends the same key and gets the first answer, so the driver pays once.
-
-**What if the payment service is down?** Cars that owe money cannot leave. An admin can switch payments off, and the open payment stays on the list to be settled by hand.
-
-**Is it event driven?** Inside the application, yes. A service says what happened, and the audit log listens.
-
-**What are the weakest points today?** It runs on one server only, there is no screen to manage users, and screens do not update by themselves when someone else makes a change. More in [GOING_LIVE.md](GOING_LIVE.md).
+[WALKTHROUGH.md](WALKTHROUGH.md#questions-and-answers) answers the ones that come up most, such as what happens when a payment works but the check-out fails.

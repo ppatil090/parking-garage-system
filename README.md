@@ -69,6 +69,8 @@ The tests run with `sh ./mvnw verify` in `backend` and `npx ng test --watch=fals
 
 ## Where to find an answer
 
+All documents, by subject, are listed in [docs](docs/README.md). To check a slide of the presentation, see [where each slide comes from](docs/PRESENTATION_SOURCES.md).
+
 | Question | Read |
 | --- | --- |
 | Why does it exist, and what must it do? | [PRD](docs/PRD.md) |
