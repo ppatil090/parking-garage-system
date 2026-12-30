@@ -75,7 +75,7 @@ Where: `~/Library/Java/JavaVirtualMachines/temurin-25.jdk`, `~/.local/share/node
 Accepts: the nine assumptions in `SPEC.md` and decisions D-004 to D-007
 
 ### D-010: The repository stays on the architect's Mac and is never pushed
-2026-12-29, Partly replaced by D-030: a copy may be shared as a folder. Still never pushed. Accepted. Decided by: architect
+2026-12-29, Replaced by D-030 and D-031. Accepted. Decided by: architect
 Why: it is only for local use
 Where: `~/Desktop/parking-garage`, with no remote
 Risk: no copy exists outside this Mac
@@ -132,7 +132,7 @@ Replaces: D-010, once there is a remote. Until then the repository is still only
 Open: which remote, and who can see it (Q7)
 
 ### D-019: The repository stays local after all
-2026-12-29, Accepted. Decided by: architect, when asked where to push
+2026-12-29, Replaced by D-031. Accepted. Decided by: architect, when asked where to push
 Why: not given. D-010 says it is only for local use
 Replaces: the push in D-018. D-010 stands, with its risk: no copy exists outside this Mac
 
@@ -211,3 +211,11 @@ Options considered: asking people to install Java 25 and Node 26 and start two p
 Replaces: D-010 in part
 Risk: once shared, a copy cannot be taken back. It must hold made-up data only
 Where: `demo/`, `build-demo.sh`
+
+### D-031: The project is shared as a GitHub repository
+2026-12-30, Accepted. Decided by: architect. The separate copy was Claude's proposal
+Why: a repository with a proper README is a better way to share the project than a folder alone. The folder in D-030 stays as a second way
+How: a separate copy is published. It has the same commits, without an email address and personal notes, so its commit numbers differ from this repository's
+Replaces: D-010 and D-019
+Risk: what has been public cannot be taken back. Made-up data only
+Where: `README.md`
