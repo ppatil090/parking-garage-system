@@ -160,7 +160,7 @@ No dates are set. The full list of work is in `BACKLOG.md`.
 | Someone types a real card number | Card data where it must not be | There is no field for one, and the API accepts only the names of three test cards |
 | The payment service stays away | Cars that owe money cannot leave | An admin switches payments off. Unconfirmed payments stay on the list |
 | One admin has both the layout and the sign-in switch | One person holds much power | While sign-in is on, both are recorded, and the app cannot change or delete those entries |
-| The checks run on GitHub for each change (D-032), but main is not protected | A change with a failed check could still reach main | The failure shows on the homepage. A protected main branch comes before real use |
+| The owner can merge a change with a failed check in an emergency (D-033) | A fault could reach main | Without that step, a failed check blocks the merge. The failure shows on the homepage |
 
 ## 10. Questions for the client
 

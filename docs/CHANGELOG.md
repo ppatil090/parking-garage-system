@@ -4,7 +4,7 @@
 
 - `build-demo.sh` makes a folder that starts the finished application with a double-click and needs only Java 21 (D-030). The application itself is unchanged
 - Recorded that the project is shared as a GitHub repository (D-031)
-- GitHub runs every check for each change, and the homepage shows the result (D-032)
+- GitHub runs every check for each change, and the homepage shows the result (D-032). The main branch is protected: a failed check blocks the merge (D-033)
 - Added `DIAGRAMS.md`, `DESIGN_CHOICES.md` and `GOING_LIVE.md`
 - Added the presentation as a PDF, in `docs/presentation/Technical-Walkthrough.pdf` (D-031)
 - Rebuilt the homepage: quick start, architecture, the main problem, results and the road to production. Added `API.md` with real answers, a guide in `backend` and `frontend`, a summary at the top of the main documents, and an index of the decisions

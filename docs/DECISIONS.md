@@ -2,7 +2,7 @@
 
 Status: current. Last checked in full: 29 December 2026.
 
-**32 decisions, by subject.** Each entry says who decided, and gives the reason or "not given". A decision that changed is marked, never deleted.
+**33 decisions, by subject.** Each entry says who decided, and gives the reason or "not given". A decision that changed is marked, never deleted.
 
 | Subject | Decisions |
 | --- | --- |
@@ -13,7 +13,7 @@ Status: current. Last checked in full: 29 December 2026.
 | Failure and security | D-015 no distributed transactions, D-016 retry reading only, D-027 only our own host names, D-028 input taken literally, D-029 a limit on password checks |
 | Product and documents | D-001 scope, D-017 layout setup on the floor plan, D-020 a product requirements document |
 | Process and approvals | D-004 a reduced process, D-009 the spec, D-025 version 0.4.0 |
-| Sharing the code | D-010, D-018 and D-019 local or remote, D-030 one folder, D-031 GitHub, D-032 checks run on GitHub |
+| Sharing the code | D-010, D-018 and D-019 local or remote, D-030 one folder, D-031 GitHub, D-032 checks run on GitHub, D-033 a protected main branch |
 
 ## Standing decisions (from App build kit 1.3)
 
@@ -239,5 +239,13 @@ Where: `README.md`, `docs/presentation`
 Why: a change can no longer reach the public repository without its checks being run, and a visitor can see the result
 How: the same checks as `check.sh`, in two parts at the same time. The run can only read the code, and each outside step is fixed to one exact version
 Partly replaces: D-004, where it says that checks run with one local command instead of on a server. The local command still works
-Risk: a failed run is shown, but it does not block the change yet. That needs a protected main branch, which is in the backlog
+Risk: a failed run was shown but did not block the change. Closed the same day by D-033
 Where: `.github/workflows/tests.yml`, `docs/TESTING.md`
+
+### D-033: The main branch on GitHub is protected
+2026-12-30, Accepted. Decided by: architect. Claude's proposal
+Why: a change with a failed test must not reach main
+How: every change goes through a pull request, both test runs must pass on the latest main, and main cannot be deleted or rewritten. No second approval is asked for, because GitHub does not let people approve their own pull request. The architect's merge is the approval
+Exception: the owner can merge a pull request with a failed check in an emergency. Nobody can push straight to main
+Risk: a flaw newly found in a package fails the check without any change of ours, and blocks merging until the package is updated
+Where: the repository's settings on GitHub, under Rules, "Protect main"

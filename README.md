@@ -138,7 +138,7 @@ You can [send six cars to one spot yourself](docs/API.md#try-the-race-yourself):
 | A saved payment with a key | A saga | A lost answer never charges twice | One step needs several outside systems |
 | A session cookie | JWT | Scripts cannot read it, and signing out ends it at once | Company sign-in, or a second server |
 
-All 32 decisions, with who made them, are in the [decision log](docs/DECISIONS.md).
+All 33 decisions, with who made them, are in the [decision log](docs/DECISIONS.md).
 
 ## Testing
 
@@ -155,8 +155,8 @@ GitHub [runs all 197 tests](https://github.com/ppatil090/parking-garage-system/a
 ## Roadmap to production
 
 - [x] Everything in the brief, tested under load and attack
-- [x] Every check runs on GitHub for each change
-- [ ] **Ground:** a protected main branch, all tests passing on PostgreSQL
+- [x] Every check runs on GitHub for each change, and a failed one blocks the merge
+- [ ] **Ground:** a test site, all tests passing on PostgreSQL
 - [ ] **Safe for people:** company sign-in, HTTPS, deletion of old plates
 - [ ] **Proven:** a real load test, a rehearsed restore, an outside penetration test
 - [ ] **Live, slowly:** one garage first, with alerts and someone on call
