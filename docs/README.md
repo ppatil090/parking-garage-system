@@ -24,6 +24,7 @@ Every document has one job, and each fact is written in one place. They change i
 | Document | What it answers |
 | --- | --- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | What are the parts, and how do they work together? |
+| [API.md](API.md) | How does another system use it? With real answers, and a race to try |
 | [DATABASE.md](DATABASE.md) | Which tables and rules exist? |
 | [SECURITY_COMPLIANCE.md](SECURITY_COMPLIANCE.md) | How is it protected, and what is missing? |
 

@@ -2,6 +2,17 @@
 
 Status: current. Last checked in full: 29 December 2026.
 
+**In short:** 197 automatic tests pass on 0.6.0. When 15 protections and six fixes were removed on purpose, each in a copy, the matching test failed every time. Under load and attack, no spot was booked twice and no critical or high problem was found. Four medium problems were found and fixed.
+
+| Read about | |
+| --- | --- |
+| What the tests cover | [The 197 tests by area](#the-197-tests-by-area) |
+| Load and attacks | [Results of 0.6.0](#load-attack-and-penetration-tests-of-060) |
+| Do the tests notice a broken rule? | [The removed protections](#do-the-tests-notice-a-broken-rule) |
+| What was not tested | [Not covered](#not-covered) |
+
+## Every suite
+
 `./check.sh` runs everything automatic.
 
 | Suite | Where | Result on 0.6.0 |
@@ -46,6 +57,8 @@ Counted from the test reports of 0.6.0.
 
 Done on 29 December 2026 by AI agents on throwaway copies of the app: one for load, one for injection and cross-site attacks, one for access and payments. A fourth fixed what they found, a fifth reviewed and corrected the fixes. The lead then repeated the load runs and the main attacks on the final build. **This is not an independent penetration test,** which production still needs.
 
+![About 1,700 SQL injection attempts, 60 forged changes, 3 planted scripts, 36 ways around the address rules and 10 payments at once. 0 critical, 0 high and 4 medium problems, all fixed](images/attack-tests.png)
+
 **Load.** 500 spots, database in a file, no pause between requests, request limit lifted, load made on the same Mac. Target: 95% within 500 ms, under 1% failed.
 
 | Run | 95% within, before | After | Failed, before | After |
@@ -84,7 +97,9 @@ The runs before and after used similar data, not the same data. After every figh
 | Retries | The website repeats reads, never changes. A repeated check-in or check-out is refused, so it has no second effect | `session.spec.ts`, D-016 |
 | Error messages | One format with a code and plain words. No input or internals repeated | `everyRefusalHasTheSameShape`, and by hand on screen |
 
-**Do the tests notice a broken rule?** Each protection was removed in a copy, and exactly the matching test failed:
+## Do the tests notice a broken rule?
+
+Each protection was removed in a copy, and exactly the matching test failed:
 
 | Removed | Failed test |
 | --- | --- |
@@ -105,17 +120,21 @@ The runs before and after used similar data, not the same data. After every figh
 | 0.6.0: host names, two log rules, the sign-in limit, the list of parked cars and its total | The matching test each time |
 | Limit of the free time | `everyStartedHourCostsUpToTheDailyLimit` |
 
-**Review of 0.6.0:** reviewed by a separate agent, which corrected five points, and read by the lead.
+## Reviews of each version
 
-**Review of 0.5.0:** read twice by its author. Using it by hand found a Pay button below the edge of a small screen and a phone header four rows high, both fixed. The API did not change. No second reviewer has read it.
+**0.6.0:** reviewed by a separate agent, which corrected five points, and read by the lead.
 
-**Review of 0.4.0:** read twice by its author, for bugs and for security. Using it by hand found faults the tests cannot see, all fixed: dark headings on the dark floor, a pop-up over the pay button, menus lower than 44 pixels. No second reviewer has read it.
+**0.5.0:** read twice by its author. Using it by hand found a Pay button below the edge of a small screen and a phone header four rows high, both fixed. The API did not change. No second reviewer has read it.
 
-**Review of 0.3.0:** read twice by its author, for bugs and for security. Using the API page by hand found two traps, both now covered by a test: a sample that would have renamed a spot, and fields filled in beforehand.
+**0.4.0:** read twice by its author, for bugs and for security. Using it by hand found faults the tests cannot see, all fixed: dark headings on the dark floor, a pop-up over the pay button, menus lower than 44 pixels. No second reviewer has read it.
 
-**Review of 0.2.0:** the login change was read twice after it was built, once for bugs and once for security. It found three faults, each now fixed with a test. No second reviewer has read it.
+**0.3.0:** read twice by its author, for bugs and for security. Using the API page by hand found two traps, both now covered by a test: a sample that would have renamed a spot, and fields filled in beforehand.
 
-**Not covered:** automatic tests for the history and audit screens, automatic full journeys, other browsers, screen readers, load on a server or for more than a minute, PostgreSQL, code coverage, licence and secret scans.
+**0.2.0:** the login change was read twice after it was built, once for bugs and once for security. It found three faults, each now fixed with a test. No second reviewer has read it.
+
+## Not covered
+
+Automatic tests for the history and audit screens, automatic full journeys, other browsers, screen readers, load on a server or for more than a minute, PostgreSQL, code coverage, licence and secret scans.
 
 ## Which documents a change affects
 
@@ -124,7 +143,7 @@ The runs before and after used similar data, not the same data. After every figh
 | `db/migration` | DATABASE, DIAGRAMS |
 | `payment` | SPEC (rules, J8), ARCHITECTURE, DIAGRAMS, SECURITY_COMPLIANCE |
 | `security`, `audit` | SECURITY_COMPLIANCE, SPEC (roles), ARCHITECTURE, DIAGRAMS |
-| Controllers and `*Dtos.java` | SPEC (API table), ARCHITECTURE |
+| Controllers and `*Dtos.java` | SPEC (API table), API, ARCHITECTURE |
 | A feature added, removed or given another priority | PRD, SPEC |
 | Services | SPEC (business rules) |
 | `frontend/src` | ARCHITECTURE, DESIGN_SYSTEM |

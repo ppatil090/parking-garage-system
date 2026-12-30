@@ -2,6 +2,10 @@
 
 Status: Approved with the spec (D-009). Login, roles, audit log and limits added in 0.2.0 and approved with the merge of 0.3.0. Payments added and approved in 0.4.0 (D-025). Attacked by test in 0.6.0: see TESTING. Last checked in full: 29 December 2026.
 
+**In short:** a request passes seven gates before it can change anything, and the last one is the database. About 1,700 SQL injection attempts, 60 forged changes and three planted scripts got nowhere. The attackers were our own AI agents, so an outside penetration test is still needed.
+
+![Seven gates: address, session, limit, page token, role, input and database, and how each kind of attack is stopped. Shown with login on, as in real use](images/security-gates.png)
+
 ## What is worth protecting
 
 1. **Licence plates with times.** They show where a person was and when.

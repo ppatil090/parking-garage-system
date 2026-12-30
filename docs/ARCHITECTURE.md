@@ -2,12 +2,23 @@
 
 Status: current. Last checked in full against the code: 29 December 2026.
 
-```
-Browser (Angular)  --JSON-->  Spring Boot API  -->  H2 database file
-localhost:4200                127.0.0.1:8080        backend/data
-```
+**In short:** one website, one API and one database, in clear layers. Each request passes the same guards, each business rule lives in one service, and the database has the last word.
 
-Drawn step by step in [DIAGRAMS.md](DIAGRAMS.md).
+![A browser and other systems call one Spring Boot application. Guards check each request, then controllers, services and repositories handle layout, parking and payment. The database has its own rules](images/architecture.png)
+
+| What matters | How the design gives it | Its limit today |
+| --- | --- | --- |
+| Correct | Unique and check rules in the database, one transaction for each change | Tested on H2, not yet on PostgreSQL |
+| Fast | Queries that start at the newest records, indexes, lists in pages | Tested on one Mac with up to 200 users |
+| Fails safely | Every wait ends within 5 seconds, and nothing is half saved | One server |
+| Secure | Seven gates for each request, and a call without a rule needs an admin | Login can be switched off for the demonstration |
+| Easy to change | One folder for each subject. A real payment provider replaces one class | `layout` and `parking` know each other |
+
+Drawn step by step in [DIAGRAMS.md](DIAGRAMS.md). Reasons in [DESIGN_CHOICES.md](DESIGN_CHOICES.md).
+
+## Where it runs
+
+The website is on `localhost:4200`, the API on `127.0.0.1:8080`, and the H2 database is a file in `backend/data`.
 
 In development the Angular server passes `/api/v1` to the API (`frontend/proxy.conf.json`), so the browser sees one address and no cross-site access is opened.
 

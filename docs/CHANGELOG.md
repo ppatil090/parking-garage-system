@@ -6,6 +6,7 @@
 - Recorded that the project is shared as a GitHub repository (D-031)
 - Added `DIAGRAMS.md`, `DESIGN_CHOICES.md` and `GOING_LIVE.md`
 - Added the presentation as a PDF, in `docs/presentation/Technical-Walkthrough.pdf` (D-031)
+- Rebuilt the homepage around the results, the main problem and the choices. Added `API.md` with real answers, a guide in `backend` and `frontend`, a summary at the top of the main documents, and an index of the decisions
 - Added a contents page for the documents, the sources of each slide, and the tests by area. Brought back the questions and answers in `WALKTHROUGH.md`
 
 ## 0.6.0, 29 December 2026

@@ -34,7 +34,7 @@ This page belongs to the [presentation](presentation/Technical-Walkthrough.pdf) 
 | 35 | The live setup | [ARCHITECTURE](ARCHITECTURE.md), [DIAGRAMS](DIAGRAMS.md) |
 | 36 | The order of work | [GOING_LIVE](GOING_LIVE.md), [PRD](PRD.md) section 8, [BACKLOG](BACKLOG.md) |
 | 37, 38 | Questions | [WALKTHROUGH](WALKTHROUGH.md#questions-and-answers), [DECISIONS](DECISIONS.md), [TESTING](TESTING.md) |
-| 39 | The API | [SPEC](SPEC.md), and the page `/api-docs` in the running application |
+| 39 | The API | [API](API.md), [SPEC](SPEC.md), and the page `/api-docs` in the running application |
 | 40 | Looking back | [How AI was used](../how-ai-was-used/README.md), [TESTING](TESTING.md), [BACKLOG](BACKLOG.md) |
 
 Slides 1 and 23 are the title and the contents of the appendix.

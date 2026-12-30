@@ -2,6 +2,19 @@
 
 Status: current. Last checked in full: 29 December 2026.
 
+**31 decisions, by subject.** Each entry says who decided, and gives the reason or "not given". A decision that changed is marked, never deleted.
+
+| Subject | Decisions |
+| --- | --- |
+| Correct data | D-005 a parked car blocks "mark as free", **D-006 unique rules instead of locks** |
+| Stack and look | D-003 Java and Angular, D-007 H2 now and PostgreSQL later, D-008 where the tools are installed, D-024 Ant Design with Tailwind, D-026 the modern look |
+| Login and audit | D-002 no login (replaced), D-011 login can be switched, D-012 two roles, D-013 session cookie, D-014 audit entries through an event |
+| Payments | D-021 pay at check-out, **D-022 saved first and repeated with the same key**, D-023 a dummy gateway |
+| Failure and security | D-015 no distributed transactions, D-016 retry reading only, D-027 only our own host names, D-028 input taken literally, D-029 a limit on password checks |
+| Product and documents | D-001 scope, D-017 layout setup on the floor plan, D-020 a product requirements document |
+| Process and approvals | D-004 a reduced process, D-009 the spec, D-025 version 0.4.0 |
+| Sharing the code | D-010, D-018 and D-019 local or remote, D-030 one folder, D-031 GitHub |
+
 ## Standing decisions (from App build kit 1.3)
 
 | # | Decision | Why | Decided by |
