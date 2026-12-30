@@ -43,6 +43,6 @@ Slides 1 and 23 are the title and the contents of the appendix.
 
 | The presentation says | Here |
 | --- | --- |
-| 29 decisions (slide 2) | 31. D-030 and D-031 came later and are about sharing the project |
+| 29 decisions (slide 2) | 32. D-030 to D-032 came later and are about sharing the project and running its checks |
 | Commit numbers on slide 15 | The commits are the same, but have other numbers here (D-031). The links above are the right ones |
-| The code stays on one computer (slides 14, 31 and 38) | It is on GitHub since D-031. Checks on a server and a protected main branch are still to do |
+| The code stays on one computer (slides 14, 31 and 38) | It is on GitHub since D-031, and the checks run there since D-032. A protected main branch is still to do |

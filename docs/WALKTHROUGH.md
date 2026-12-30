@@ -54,7 +54,7 @@ Files worth having open: `ParkingService.java`, `V1__create_garage.sql`, `Parkin
 
 **Did you test it under load and attack it?** Yes, with AI agents, on copies. 200 users at once with 170,000 past visits: 95% of answers within 0.4 seconds, none failed. The attacks found four medium problems, now fixed. Good example: a hostile website could have reached the app through a DNS trick while login is off. It is not an outside penetration test, which is still needed.
 
-**How would you deploy it?** See the end of `ARCHITECTURE.md`. First changes: PostgreSQL instead of H2, and automatic checks on a server.
+**How would you deploy it?** See the end of `ARCHITECTURE.md`. First changes: PostgreSQL instead of H2, and a protected main branch.
 
 **Why H2?** Nothing to install for a two-hour exercise. The tables are written to suit PostgreSQL, but that has not been tested.
 
@@ -68,4 +68,4 @@ Files worth having open: `ParkingService.java`, `V1__create_garage.sql`, `Parkin
 
 **What if the payment service is down?** Cars that owe money cannot leave. An admin can switch payments off, and the open payment stays on the list to be settled by hand.
 
-**What comes first on the way to real use?** Automatic checks on a server, a protected main branch, and tests on PostgreSQL. The full order is in [GOING_LIVE.md](GOING_LIVE.md).
+**What comes first on the way to real use?** A protected main branch and tests on PostgreSQL. The checks already run on GitHub (D-032). The full order is in [GOING_LIVE.md](GOING_LIVE.md).

@@ -2,7 +2,7 @@
 
 Status: current. Last checked in full: 29 December 2026.
 
-**31 decisions, by subject.** Each entry says who decided, and gives the reason or "not given". A decision that changed is marked, never deleted.
+**32 decisions, by subject.** Each entry says who decided, and gives the reason or "not given". A decision that changed is marked, never deleted.
 
 | Subject | Decisions |
 | --- | --- |
@@ -13,7 +13,7 @@ Status: current. Last checked in full: 29 December 2026.
 | Failure and security | D-015 no distributed transactions, D-016 retry reading only, D-027 only our own host names, D-028 input taken literally, D-029 a limit on password checks |
 | Product and documents | D-001 scope, D-017 layout setup on the floor plan, D-020 a product requirements document |
 | Process and approvals | D-004 a reduced process, D-009 the spec, D-025 version 0.4.0 |
-| Sharing the code | D-010, D-018 and D-019 local or remote, D-030 one folder, D-031 GitHub |
+| Sharing the code | D-010, D-018 and D-019 local or remote, D-030 one folder, D-031 GitHub, D-032 checks run on GitHub |
 
 ## Standing decisions (from App build kit 1.3)
 
@@ -54,7 +54,7 @@ Options considered: Python with FastAPI, Claude's proposal; Next.js with Supabas
 Where: `backend/pom.xml`, `frontend/package.json`
 
 ### D-004: Exception, a reduced process for the exercise
-2026-12-29, Accepted. Decided by: architect, with the spec (D-009)
+2026-12-29, Partly replaced by D-031 and D-032: the code is on GitHub and the checks run there. The rest stands. Accepted. Decided by: architect, with the spec (D-009)
 Why: two hours, made-up data, one laptop and no real users. The full foundation would leave no time for what the brief asks
 What is reduced: local Git instead of GitHub; no hosting, staging or connectors; analytics not built (accounts, roles and audit trail were on this list too, until D-011); checks run with one local command instead of on a server; one approval of the finished build instead of one per change
 What stays: spec first, tests with the code, documents with the code, database rules, honest reporting
@@ -233,3 +233,11 @@ Added the same day: the presentation as a PDF, asked for by the architect. Claud
 Replaces: D-010 and D-019
 Risk: what has been public cannot be taken back. Made-up data only
 Where: `README.md`, `docs/presentation`
+
+### D-032: GitHub runs every check for each change
+2026-12-30, Accepted. Decided by: architect. Claude's proposal
+Why: a change can no longer reach the public repository without its checks being run, and a visitor can see the result
+How: the same checks as `check.sh`, in two parts at the same time. The run can only read the code, and each outside step is fixed to one exact version
+Partly replaces: D-004, where it says that checks run with one local command instead of on a server. The local command still works
+Risk: a failed run is shown, but it does not block the change yet. That needs a protected main branch, which is in the backlog
+Where: `.github/workflows/tests.yml`, `docs/TESTING.md`

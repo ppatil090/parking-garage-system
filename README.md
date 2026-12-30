@@ -2,7 +2,7 @@
 
 A web application to run a parking garage: see every spot, check cars in and out, and keep the full history. Two cars can never get the same spot, because the database itself refuses it.
 
-![Java 25](https://img.shields.io/badge/Java-25-blue) ![Spring Boot 4.2](https://img.shields.io/badge/Spring_Boot-4.2-blue) ![Angular 22](https://img.shields.io/badge/Angular-22-blue) ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-blue) [![Release 0.6.0](https://img.shields.io/badge/release-0.6.0-blue)](../../releases/latest)
+[![Tests](https://github.com/ppatil090/parking-garage-system/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ppatil090/parking-garage-system/actions/workflows/tests.yml) ![Java 25](https://img.shields.io/badge/Java-25-blue) ![Spring Boot 4.2](https://img.shields.io/badge/Spring_Boot-4.2-blue) ![Angular 22](https://img.shields.io/badge/Angular-22-blue) ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-blue) [![Release 0.6.0](https://img.shields.io/badge/release-0.6.0-blue)](../../releases/latest)
 
 [Quick start](#quick-start) | [Architecture](#architecture) | [API](docs/API.md) | [Testing](#testing) | [Documentation](#documentation) | [Presentation (PDF)](docs/presentation/Technical-Walkthrough.pdf)
 
@@ -138,7 +138,7 @@ You can [send six cars to one spot yourself](docs/API.md#try-the-race-yourself):
 | A saved payment with a key | A saga | A lost answer never charges twice | One step needs several outside systems |
 | A session cookie | JWT | Scripts cannot read it, and signing out ends it at once | Company sign-in, or a second server |
 
-All 31 decisions, with who made them, are in the [decision log](docs/DECISIONS.md).
+All 32 decisions, with who made them, are in the [decision log](docs/DECISIONS.md).
 
 ## Testing
 
@@ -150,12 +150,13 @@ All 31 decisions, with who made them, are in the [decision log](docs/DECISIONS.m
 | 200 users, about 170,000 past visits | 95% answered within 365 ms, 0 failed. Before the fixes: 3,795 ms, 5.5% failed |
 | Attacks by AI agents | About 1,700 SQL injection attempts and 60 forged changes, none worked. 0 critical, 0 high, 4 medium problems, all fixed |
 
-Measured on one Mac, in short runs. This is not an independent penetration test. Method, limits and what was not covered: [Testing](docs/TESTING.md). Threats and defences: [Security](docs/SECURITY_COMPLIANCE.md).
+GitHub [runs all 197 tests](https://github.com/ppatil090/parking-garage-system/actions/workflows/tests.yml) for every change. Load and attacks were measured by hand on one Mac, in short runs. This is not an independent penetration test. Method, limits and what was not covered: [Testing](docs/TESTING.md). Threats and defences: [Security](docs/SECURITY_COMPLIANCE.md).
 
 ## Roadmap to production
 
 - [x] Everything in the brief, tested under load and attack
-- [ ] **Ground:** checks on a server, all tests passing on PostgreSQL
+- [x] Every check runs on GitHub for each change
+- [ ] **Ground:** a protected main branch, all tests passing on PostgreSQL
 - [ ] **Safe for people:** company sign-in, HTTPS, deletion of old plates
 - [ ] **Proven:** a real load test, a rehearsed restore, an outside penetration test
 - [ ] **Live, slowly:** one garage first, with alerts and someone on call

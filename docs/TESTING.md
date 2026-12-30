@@ -13,7 +13,7 @@ Status: current. Last checked in full: 29 December 2026.
 
 ## Every suite
 
-`./check.sh` runs everything automatic.
+`./check.sh` runs everything automatic on a Mac. GitHub runs the same checks for every change, on Linux (D-032): [see the runs](https://github.com/ppatil090/parking-garage-system/actions/workflows/tests.yml). The steps are in [tests.yml](../.github/workflows/tests.yml).
 
 | Suite | Where | Result on 0.6.0 |
 | --- | --- | --- |
@@ -117,6 +117,8 @@ Each protection was removed in a copy, and exactly the matching test failed:
 | Amount compared with the price | `aPriceThatHasGoneUpIsShownBeforeAnythingIsCharged` |
 | 0.6.0: host names, two log rules, the sign-in limit, the list of parked cars and its total | The matching test each time |
 | Limit of the free time | `everyStartedHourCostsUpToTheDailyLimit` |
+
+**Does the run on GitHub notice one too?** On 30 December 2026, two rules were removed on a trial branch: one spot per car in the database, and the second try after a lost answer on the website. Both halves of the run failed, and only the two matching tests: `whenOneCarTakesManySpotsAtOnceExactlyOneWins` and "tries reading again when the service is away for a moment". On main, all 197 passed. The trial branch is deleted.
 
 ## Reviews of each version
 

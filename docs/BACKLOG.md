@@ -7,7 +7,7 @@ Status: current. Last checked in full: 29 December 2026.
 - Company sign-in with two-factor, and service accounts for other systems
 - A screen to add users, change roles and passwords
 - PostgreSQL, hosting, staging, backups and a restore drill
-- A protected main branch and automatic checks on GitHub
+- A protected main branch, so that a change with a failed check cannot be merged (D-032)
 - Automatic deletion: parking records after 90 days, audit entries after 1 year
 - Shared store for sessions and request counts, before a second server
 - Several garages, live updates, reservations

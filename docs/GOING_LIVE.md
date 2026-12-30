@@ -8,7 +8,7 @@ Status: the readings are current, the plan is a Proposal. Checked against versio
 
 | Why | What it needs |
 | --- | --- |
-| It has only run on one computer | A test site on a real server, with PostgreSQL |
+| The application has only run on one computer. Its tests also run on GitHub | A test site on a real server, with PostgreSQL |
 | Login can be switched off | Company sign-in, always on |
 | Only our own AI agents have attacked it | A penetration test by outside people |
 | No backup has been restored, and there are no alerts | Backups, monitoring and a named person on call |
@@ -46,7 +46,7 @@ Most of the ten need a hosted system first: nobody can rehearse a restore withou
 
 ```mermaid
 flowchart LR
-    ground["1. Ground<br/>Checks on a server,<br/>a test site on PostgreSQL"] --> safe["2. Safe for people<br/>Company sign-in, HTTPS,<br/>deletion after 90 days"]
+    ground["1. Ground<br/>A protected main branch,<br/>a test site on PostgreSQL"] --> safe["2. Safe for people<br/>Company sign-in, HTTPS,<br/>deletion after 90 days"]
     safe --> proven["3. Proven<br/>Real load test, a restore,<br/>an outside penetration test"]
     proven --> live["4. Live, slowly<br/>One garage first,<br/>alerts, someone on call"]
 ```

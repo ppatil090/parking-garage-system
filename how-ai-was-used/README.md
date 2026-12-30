@@ -83,7 +83,7 @@ They worked on throwaway copies with made-up data. **The limit:** all five are t
 | All tests ran on H2, a small built-in database | Test on PostgreSQL from the first day. The main rule lives there |
 | The slow lists were found only in the last version | Load a long history early. Speed problems hide while there is little data |
 | Only the last version had a separate reviewer | Review every version with fresh eyes |
-| The checks run only when somebody starts them | Run them on a server, so that no change can skip them |
+| The checks run only when somebody starts them | Run them on a server from the first day. Done on GitHub since D-032 |
 
 ## The files in this folder
 
