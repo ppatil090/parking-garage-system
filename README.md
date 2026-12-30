@@ -75,20 +75,18 @@ On a Mac, `./start-backend.sh`, `./start-frontend.sh` and `./check.sh` do the sa
 ## Architecture
 
 ```mermaid
-flowchart LR
-    web["Website<br/>Angular"]
-    other["Other systems"]
+flowchart TB
+    web["Website<br/>Angular"] -->|JSON| guards
+    other["Other systems"] -.->|JSON| guards
     subgraph app["Spring Boot API"]
-        direction LR
-        guards["Guards<br/>host, session, limit,<br/>page token, role"] --> controllers["Controllers<br/>check the input"]
-        controllers --> services["Services<br/>business rules,<br/>one transaction"]
+        guards["Guards<br/>host, session, limit, page token, role"] --> controllers["Controllers<br/>check the input"]
+        controllers --> services["Services<br/>business rules, one transaction"]
         services --> repositories["Repositories<br/>queries"]
         services -. events .-> audit["Audit log"]
+        services --> gateway["Dummy payment gateway"]
     end
-    web -->|JSON| guards
-    other -.->|JSON| guards
-    repositories --> db[("Database<br/>unique and<br/>check rules")]
-    services --> gateway["Dummy payment<br/>gateway"]
+    repositories --> db[("Database<br/>unique and check rules")]
+    audit --> db
 ```
 
 | Part | Built with |

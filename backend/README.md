@@ -1,6 +1,6 @@
 # Backend
 
-The API, in Java 25 with Spring Boot 4.2. How to start it is on the [homepage](../README.md#try-it).
+The API, in Java 25 with Spring Boot 4.2. How to start it is on the [homepage](../README.md#quick-start).
 
 | Folder in `src/main/java/com/parkinggarage` | What it does | Start reading at |
 | --- | --- | --- |

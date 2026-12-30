@@ -1,6 +1,6 @@
 # Frontend
 
-The website, in Angular 22 and TypeScript, with Ant Design and Tailwind. How to start it is on the [homepage](../README.md#try-it).
+The website, in Angular 22 and TypeScript, with Ant Design and Tailwind. How to start it is on the [homepage](../README.md#quick-start).
 
 | Folder in `src/app` | What it does |
 | --- | --- |
