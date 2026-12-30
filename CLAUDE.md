@@ -17,7 +17,7 @@ Follow `docs/STANDARD.md` for every change, as reduced by D-004.
 
 ## Hard rules
 
-- Work on a branch. The architect merges. Push only the cleaned copy, and only when the architect asks (D-031).
+- Work on a branch. The architect merges. Push only the cleaned copy, and only when the architect asks (D-031). On GitHub, every change goes through a pull request (D-033).
 - Made-up licence plates only. Never write a plate to a log.
 - Never edit a migration that has been merged. Add a new one.
 - A rule about double parking belongs in the database as well as in the code (D-006).

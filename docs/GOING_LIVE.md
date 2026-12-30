@@ -46,7 +46,7 @@ Most of the ten need a hosted system first: nobody can rehearse a restore withou
 
 ```mermaid
 flowchart LR
-    ground["1. Ground<br/>A protected main branch,<br/>a test site on PostgreSQL"] --> safe["2. Safe for people<br/>Company sign-in, HTTPS,<br/>deletion after 90 days"]
+    ground["1. Ground<br/>A test site<br/>on PostgreSQL"] --> safe["2. Safe for people<br/>Company sign-in, HTTPS,<br/>deletion after 90 days"]
     safe --> proven["3. Proven<br/>Real load test, a restore,<br/>an outside penetration test"]
     proven --> live["4. Live, slowly<br/>One garage first,<br/>alerts, someone on call"]
 ```
