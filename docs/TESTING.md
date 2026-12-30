@@ -57,8 +57,6 @@ Counted from the test reports of 0.6.0.
 
 Done on 29 December 2026 by AI agents on throwaway copies of the app: one for load, one for injection and cross-site attacks, one for access and payments. A fourth fixed what they found, a fifth reviewed and corrected the fixes. The lead then repeated the load runs and the main attacks on the final build. **This is not an independent penetration test,** which production still needs.
 
-![About 1,700 SQL injection attempts, 60 forged changes, 3 planted scripts, 36 ways around the address rules and 10 payments at once. 0 critical, 0 high and 4 medium problems, all fixed](images/attack-tests.png)
-
 **Load.** 500 spots, database in a file, no pause between requests, request limit lifted, load made on the same Mac. Target: 95% within 500 ms, under 1% failed.
 
 | Run | 95% within, before | After | Failed, before | After |

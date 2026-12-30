@@ -4,7 +4,15 @@ Status: Approved with the spec (D-009). Login, roles, audit log and limits added
 
 **In short:** a request passes seven gates before it can change anything, and the last one is the database. About 1,700 SQL injection attempts, 60 forged changes and three planted scripts got nowhere. The attackers were our own AI agents, so an outside penetration test is still needed.
 
-![Seven gates: address, session, limit, page token, role, input and database, and how each kind of attack is stopped. Shown with login on, as in real use](images/security-gates.png)
+| Gate | What it asks | Counts |
+| --- | --- | --- |
+| 1. Address | Is this one of our own host names? | Always |
+| 2. Session | Who is asking? | Always |
+| 3. Limit | Fewer than 300 requests a minute, and 5 sign-ins for one name? | Always |
+| 4. Page token | Did our own page send this change? | While login is on |
+| 5. Role | Attendant or admin? | While login is on. The audit log always needs an admin |
+| 6. Input | The right type and length? | Always |
+| 7. Database | Do the unique and check rules allow it? | Always |
 
 ## What is worth protecting
 

@@ -4,7 +4,22 @@ Status: current. Last checked in full against the code: 29 December 2026.
 
 **In short:** one website, one API and one database, in clear layers. Each request passes the same guards, each business rule lives in one service, and the database has the last word.
 
-![A browser and other systems call one Spring Boot application. Guards check each request, then controllers, services and repositories handle layout, parking and payment. The database has its own rules](images/architecture.png)
+```mermaid
+flowchart LR
+    web["Website<br/>Angular"]
+    other["Other systems"]
+    subgraph app["Spring Boot API"]
+        direction LR
+        guards["Guards<br/>host, session, limit,<br/>page token, role"] --> controllers["Controllers<br/>check the input"]
+        controllers --> services["Services<br/>business rules,<br/>one transaction"]
+        services --> repositories["Repositories<br/>queries"]
+        services -. events .-> audit["Audit log"]
+    end
+    web -->|JSON| guards
+    other -.->|JSON| guards
+    repositories --> db[("Database<br/>unique and<br/>check rules")]
+    services --> gateway["Dummy payment<br/>gateway"]
+```
 
 | What matters | How the design gives it | Its limit today |
 | --- | --- | --- |
