@@ -216,6 +216,7 @@ Where: `demo/`, `build-demo.sh`
 2026-12-30, Accepted. Decided by: architect. The separate copy was Claude's proposal
 Why: a repository with a proper README is a better way to share the project than a folder alone. The folder in D-030 stays as a second way
 How: a separate copy is published. It has the same commits, without an email address and personal notes, so its commit numbers differ from this repository's
+Added the same day: the presentation as a PDF, asked for by the architect. Claude proposed keeping the file in the repository instead of only linking to it, so that the link cannot break
 Replaces: D-010 and D-019
 Risk: what has been public cannot be taken back. Made-up data only
-Where: `README.md`
+Where: `README.md`, `docs/presentation`

@@ -69,7 +69,7 @@ The tests run with `sh ./mvnw verify` in `backend` and `npx ng test --watch=fals
 
 ## Where to find an answer
 
-All documents, by subject, are listed in [docs](docs/README.md). To check a slide of the presentation, see [where each slide comes from](docs/PRESENTATION_SOURCES.md).
+Start with the [presentation](docs/presentation/Technical-Walkthrough.pdf) (PDF, 40 slides): the executive summary is slide 2, and the appendix starts at slide 23. To check a slide, see [where each slide comes from](docs/PRESENTATION_SOURCES.md). All documents, by subject, are listed in [docs](docs/README.md).
 
 | Question | Read |
 | --- | --- |

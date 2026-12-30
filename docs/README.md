@@ -6,6 +6,7 @@ Every document has one job, and each fact is written in one place. They change i
 
 | Document | What it answers |
 | --- | --- |
+| [Presentation](presentation/Technical-Walkthrough.pdf) (PDF, 40 slides) | What was built, how, and is it ready? |
 | [WALKTHROUGH.md](WALKTHROUGH.md) | What can I try, and what do people usually ask? |
 | [DESIGN_CHOICES.md](DESIGN_CHOICES.md) | Why is it built this way, in short? |
 | [DIAGRAMS.md](DIAGRAMS.md) | What does it look like as pictures? |

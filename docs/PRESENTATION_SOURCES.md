@@ -2,7 +2,7 @@
 
 Status: current. Checked against the presentation of 30 December 2026, which describes version 0.6.0.
 
-The presentation is shared separately. Each slide names its source at the bottom; this page links to it, so that every claim can be checked.
+This page belongs to the [presentation](presentation/Technical-Walkthrough.pdf) (PDF, 40 slides). Each slide names its source at the bottom; this page links to it, so that every claim can be checked.
 
 | Slide | About | Source |
 | --- | --- | --- |

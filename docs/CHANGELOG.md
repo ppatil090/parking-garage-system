@@ -5,6 +5,7 @@
 - `build-demo.sh` makes a folder that starts the finished application with a double-click and needs only Java 21 (D-030). The application itself is unchanged
 - Recorded that the project is shared as a GitHub repository (D-031)
 - Added `DIAGRAMS.md`, `DESIGN_CHOICES.md` and `GOING_LIVE.md`
+- Added the presentation as a PDF, in `docs/presentation/Technical-Walkthrough.pdf` (D-031)
 - Added a contents page for the documents, the sources of each slide, and the tests by area. Brought back the questions and answers in `WALKTHROUGH.md`
 
 ## 0.6.0, 29 December 2026
