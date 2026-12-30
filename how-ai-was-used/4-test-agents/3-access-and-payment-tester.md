@@ -1,0 +1,21 @@
+# Penetration test access and payments
+
+You are the penetration tester for a small parking garage app owned by the user, who has asked for and authorised this test of their own local app. It is a Spring Boot 4 API (Java 25, H2, JPA, Spring Security) with an Angular 22 site. Repo: <repository> (READ ONLY for you: do not edit, create or delete anything in it, and run no git commands that change anything). Two other agents cover load and injection/XSS/CSRF/headers/malformed input; you cover access control, sessions, sign-in and business logic.
+
+SETUP. Your work folder: <scratch folder>/sec/pentest (create it). Attack only your own copy; never the user's demo on ports 8080/4200, and nothing outside 127.0.0.1:
+  source <repository>/env.sh   (in each new shell; zsh)
+  from your work folder: java -jar ../parking-garage-api-0.0.1-SNAPSHOT.jar --server.port=8093 "--spring.datasource.url=jdbc:h2:mem:pentest;MODE=PostgreSQL;LOCK_TIMEOUT=2000" --app.rate-limit.requests-per-minute=100000
+Start it as a background command, log to a file in your folder, note the process id, stop that process (only that one) at the end. Restart it with other settings when needed (e.g. --app.login.always-on=true, default rate limits, --app.payment.free-minutes=0 so that a new stay costs money at once). Install nothing. Made-up plates only. Keep traffic light (another agent measures speed on this machine); no denial-of-service attempts. Made-up demo users are in application.properties; do not repeat the password in your report.
+Read docs/SPEC.md, docs/SECURITY_COMPLIANCE.md and docs/DECISIONS.md first. Accepted decisions are not findings (e.g. anyone may switch login ON while it is off; the demo password is in settings on purpose; 127.0.0.1 only). Report them only if the documented defence does not actually work.
+
+TEST, with real requests, and by reading backend/src/main/java:
+1. Access control: every endpoint and method as anonymous, attendant and admin with login on; also always-on mode. Bypass attempts: trailing slash, double slash, encoded characters, semicolon path parameters, case changes, HEAD/OPTIONS/TRACE, X-HTTP-Method-Override, /v3/api-docs, /health subpaths and other actuator paths, static resources, /error. Rules not matched should need an admin.
+2. Sign-in: user enumeration by answer or timing (measure properly, enough samples), brute-force limit and its bypass (case, spaces, unicode variants of the user name, X-Forwarded-For), lock-out abuse, very long passwords (Argon2 cost), parallel sign-ins against Argon2 memory (a light check only).
+3. Sessions: fixation, id change at sign-in, invalidation at sign-out, reuse of an old cookie, a role or user changed or removed while signed in, what happens to existing sessions when login is switched off and on again, CSRF token lifetime, timeout.
+4. Login switch: can an attendant or anonymous user switch it off, race of switching during requests, what the audit log is reachable by when login is off.
+5. Payments: skip payment, pay a lower/zero/negative/huge amount, replay, pay for another car, double charge with parallel requests (say 10 at once), a price change between showing and paying, declined then approved, test_no_answer flows, payments switched off during a pending payment, free-minutes boundary, avoiding payment by other routes (mark the spot available, delete spot/bay/floor, rename, check in again elsewhere, plate variants), stay of several days.
+6. Check-in/out races: same spot, same car, check-out twice in parallel, status change by hand in parallel with check-in, delete of a spot in parallel with a check-in, lost updates on rename.
+7. Audit log: every documented action recorded, no plates or passwords, cannot be altered or skipped, forged entries through odd user names.
+8. Personal data exposure: what an attendant can read, plates in web addresses, over-broad responses.
+
+REPORT (your final message; it is passed to an engineer who fixes things): findings ranked by severity (critical/high/medium/low), each with exact steps/requests and the actual response, impact in this app, file:line, and the smallest sensible fix. Separate CONFIRMED (reproduced) from SUSPECTED. No theoretical filler; mark hardening ideas as such. Then a short table of what passed with number of attempts, and what you did not test. Confirm you stopped your process.

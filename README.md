@@ -1,59 +1,86 @@
 # Parking Garage Management System
 
-A JSON web API (Java, Spring Boot) and a website (Angular) to manage a garage's floors, bays and spots, and to check cars in and out.
+A web application to run a parking garage: floors, bays and spots, cars checking in and out, and their history. **Two cars can never get the same spot, because the database itself refuses it.**
 
-Level: 1, Foundation. Made-up data on one computer only. Login can be switched off by design, so never connect it to real data or another system (`docs/DECISIONS.md`, D-004 and D-011).
+Java and Spring Boot for the API, Angular for the website. Designed and directed by Pooja Patil, built with AI.
 
-## Run it
+![The garage page: the floor plan, with check-in and check-out beside it](screenshots/1-garage.png)
 
-Needs Java 25 and Node 26. On the architect's Mac, both are already installed and the scripts find them.
-
-1. In one terminal: `./start-backend.sh`
-2. In a second terminal: `./start-frontend.sh`
-3. Open http://localhost:4200
-
-| Address | What it is |
+| | |
 | --- | --- |
-| http://localhost:4200 | The website |
-| http://127.0.0.1:8080/api-docs | How to use the API, with every call and parameter explained and a button to try each one |
-| http://127.0.0.1:8080/health | Health check |
+| Double bookings under load | 0 in 229,154 requests, with 50 users fighting for 5 spots |
+| Automatic tests | 197, all passing on version 0.6.0 |
+| Speed | 95% of answers within 0.4 seconds, with 200 users at once and a long history |
+| Attack tests | No critical or high problem. Four medium problems found, all fixed |
 
-The first start fills the garage with sample cars. To start again from the sample data, stop the backend and delete `backend/data`.
+These were measured on one computer with made-up data. Details are in [TESTING.md](docs/TESTING.md).
 
-## Share it
+## Try it with a double-click
 
-`./build-demo.sh <new folder>` makes a folder that starts with a double-click and needs only Java 21 or newer (D-030).
+1. Download **Parking Garage System.zip** from the [latest release](../../releases/latest), and unpack it.
+2. Install Java 21 or newer if you do not have it. It is free at https://adoptium.net
+3. Double-click **Start on Mac.command** or **Start on Windows.bat**. The home page opens in your browser.
 
-## Login
+Your computer may warn you the first time. The README in the ZIP says what to click. It runs on your computer only, and every start is fresh. All cars are made up: please do not enter real licence plates or card numbers.
 
-Login starts switched off. The switch at the top right turns it on for everyone. Only an admin can turn it off again.
+**What to try**
 
-| User name | Can do |
+1. Check a car in, then try the same plate again. It is refused, and the message says where the car is.
+2. Check it out, and find both times under History.
+3. Switch on **Login** at the top right, and sign in as `attendant` or `admin`. Both use the made-up password `park-demo-2026`.
+4. Switch on **Payments** on the Payments page, and check out a sample car with a test card. No money moves.
+5. Open the API guide at `/api-docs`, and try a call.
+
+Login and payments are extras. They are off at first, and the application then does what the brief asks. The full tour is in [WALKTHROUGH.md](docs/WALKTHROUGH.md).
+
+## Run it from the code
+
+Needs Java 25, Node 26 and an internet connection for the first start. Use two terminals, both starting in this folder.
+
+| | Mac or Linux | Windows |
+| --- | --- | --- |
+| 1. API | `cd backend`, then `sh ./mvnw spring-boot:run` | `cd backend`, then `mvnw.cmd spring-boot:run` |
+| 2. Website | `cd frontend`, then `npm ci`, then `npx ng serve` | the same |
+
+Then open http://localhost:4200. On a Mac, `./start-backend.sh`, `./start-frontend.sh` and `./check.sh` do the same and run every check. The first start fills the garage with sample cars. To begin again, stop the API and delete `backend/data`.
+
+The tests run with `sh ./mvnw verify` in `backend` and `npx ng test --watch=false` in `frontend`. `./build-demo.sh <new folder>` makes the double-click version.
+
+## Where to find an answer
+
+| Question | Read |
 | --- | --- |
-| `attendant` | Park cars, take payments, change a status, search history |
-| `admin` | Also change the layout, read the audit log, switch payments, and switch login off |
+| Why does it exist, and what must it do? | [PRD](docs/PRD.md) |
+| How exactly does it behave? | [Spec](docs/SPEC.md) |
+| How is it built? | [Architecture](docs/ARCHITECTURE.md) |
+| How is the data kept? | [Database](docs/DATABASE.md) |
+| Why was each choice made, and by whom? | [Decisions](docs/DECISIONS.md). Start with D-006, on double bookings |
+| How does it look, and why? | [Design system](docs/DESIGN_SYSTEM.md) |
+| How is it protected, and what is missing? | [Security and compliance](docs/SECURITY_COMPLIANCE.md) |
+| How was it tested? | [Testing](docs/TESTING.md) |
+| What is not done yet? | [Backlog](docs/BACKLOG.md) |
+| What changed in each version? | [Changelog](docs/CHANGELOG.md) |
+| How was AI used and kept in check? | [How AI was used](how-ai-was-used/README.md) |
 
-These are made-up users. Their shared password is `app.sample-users.password` in `backend/src/main/resources/application.properties`.
+## Where to start in the code
 
-## Payments
-
-Payments start switched off, and check-out is free. Switch them on at the top of the Payments page. The gateway is a dummy: no money moves, and you choose a test card. Never enter a real card number anywhere. Prices are `app.payment.*` in `backend/src/main/resources/application.properties`.
-
-## Check it
-
-`./check.sh` runs every test, both builds and the package check.
-
-## Find your way
-
-| Folder | Holds |
+| Look at | For |
 | --- | --- |
-| `backend/src/main/java/com/parkinggarage/layout` | Floors, bays, spots |
-| `backend/src/main/java/com/parkinggarage/parking` | Check-in, check-out, history |
-| `backend/src/main/java/com/parkinggarage/payment` | Prices, payment at check-out, dummy gateway |
-| `backend/src/main/java/com/parkinggarage/security` | Login switch, roles, sessions, request limits |
-| `backend/src/main/java/com/parkinggarage/audit` | Audit log |
-| `backend/src/main/java/com/parkinggarage/common` | Error format, paging |
-| `backend/src/main/resources/db/migration` | Database tables and rules |
-| `frontend/src/app` | One folder per screen, and `shared` for API calls |
-| `demo` | The double-click start for a shared copy |
-| `docs` | Product requirements (start with `PRD.md`), spec, architecture, decisions, security, tests, walkthrough |
+| [ParkingService.java](backend/src/main/java/com/parkinggarage/parking/ParkingService.java) | Check-in and check-out |
+| [V1__create_garage.sql](backend/src/main/resources/db/migration/V1__create_garage.sql) | The database rules that stop double bookings |
+| [ParkingApiTests.java](backend/src/test/java/com/parkinggarage/ParkingApiTests.java) | The test that sends six cars to one spot at once |
+| [SecurityConfig.java](backend/src/main/java/com/parkinggarage/security/SecurityConfig.java) | Who may do what |
+| [CheckOut.java](backend/src/main/java/com/parkinggarage/payment/CheckOut.java) | How a driver is never charged twice |
+| [frontend/src/app](frontend/src/app) | The website, one folder per screen |
+
+## How ready is it?
+
+It does what the brief asks, and it is tested. It is not ready for real plates or real money: it has only run on one computer, with made-up data. Login can be switched off by design, so never connect it to real data or another system. What is missing is in the [backlog](docs/BACKLOG.md).
+
+## More screens
+
+| History | Payments |
+| --- | --- |
+| ![Parking history](screenshots/2-history.png) | ![Payments](screenshots/3-payments.png) |
+| **Layout setup** | **API guide** |
+| ![Layout setup](screenshots/4-layout-setup.png) | ![API guide](screenshots/5-api-guide.png) |
