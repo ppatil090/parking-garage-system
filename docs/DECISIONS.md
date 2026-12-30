@@ -90,7 +90,7 @@ Risk: while login is off, anyone who can reach the app can do everything except 
 
 ### D-012: Two roles, attendant and admin. Only an admin can change the layout, switch login off or read the audit log
 2026-12-29, Accepted. Decided by: architect, that only an admin changes the layout, which includes renaming spots (was manager and admin), and that the manager role goes (was three roles)
-Why: reason for admin only not given. With that rule, a manager could do no more than an attendant
+Why: attendants use the layout all day but rarely need to change it, and one mistake affects everyone, so only an admin can (not given at first; worded by Claude and accepted by the architect on 30 December 2026). With that rule, a manager could do no more than an attendant
 How: attendant parks cars, changes a status and searches history. Admin also changes the layout, reads the audit log and has the switch. Anyone can switch login on, because while it is off nobody is known
 Risk: the person who changes the layout can also switch login off. Both are recorded, and the app cannot change or delete entries.
 Where: `security/SecurityConfig.java`, `db/migration/V3__remove_manager_role.sql`, which turns any other manager into an attendant
@@ -164,7 +164,7 @@ Where: `payment/PaymentGateway.java`, `payment/DummyGateway.java`
 
 ### D-024: Ant Design for components and icons, Tailwind for CSS
 2026-12-29, Accepted. Decided by: architect
-Why: not given
+Why: Ant Design gives ready-made controls and icons, and Tailwind handles spacing and layout, so the look became consistent quickly without building every control ourselves (not given at first; worded by Claude and accepted by the architect on 30 December 2026)
 How: NG-ZORRO 22.2.1, the Angular edition of Ant Design, with its icons, and Tailwind 4.3.5. Both are MIT and support Angular 22. The garage colours (partly replaced by D-026) and sign lettering stay as the theme of both. Less, a build tool (Apache 2.0), is needed to colour Ant. Only the Ant parts in use are loaded: 25 KB of styles instead of about 65
 Exceptions: Ant's drop-down menu and switch do not tell screen readers what they are, which breaks our accessibility target. The browser's own menu and our own switch are used instead, with Ant's look
 Replaces: the hand-written styles and controls described in DESIGN_SYSTEM
