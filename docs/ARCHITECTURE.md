@@ -7,6 +7,8 @@ Browser (Angular)  --JSON-->  Spring Boot API  -->  H2 database file
 localhost:4200                127.0.0.1:8080        backend/data
 ```
 
+Drawn step by step in [DIAGRAMS.md](DIAGRAMS.md).
+
 In development the Angular server passes `/api/v1` to the API (`frontend/proxy.conf.json`), so the browser sees one address and no cross-site access is opened.
 
 ## Backend

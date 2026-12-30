@@ -15,6 +15,27 @@ Java and Spring Boot for the API, Angular for the website. Designed and directed
 
 These were measured on one computer with made-up data. Details are in [TESTING.md](docs/TESTING.md).
 
+## How it works
+
+```mermaid
+flowchart LR
+    person["Attendant or admin"] --> web["Website<br/>Angular"]
+    web -->|"JSON"| api["API<br/>Java, Spring Boot"]
+    api --> db[("Database<br/>refuses a second car<br/>in one spot")]
+    api --> pay["Dummy payment gateway"]
+```
+
+The main choices:
+
+| Chosen | Instead of | Why |
+| --- | --- | --- |
+| Unique rules in the database | Locking the row | Holds even if the code has a bug |
+| Events inside the application | Kafka or another broker | One application, one listener. A change and its audit entry are saved together |
+| A pending payment with a key | A saga | A lost answer never charges a driver twice |
+| A session cookie | JWT tokens | Scripts cannot read it, and signing out ends it at once |
+
+What was rejected and what would change each choice is in [Design choices](docs/DESIGN_CHOICES.md). Nine diagrams, from the request path to the database, are in [Diagrams](docs/DIAGRAMS.md).
+
 ## Try it with a double-click
 
 1. Download **Parking Garage System.zip** from the [latest release](../../releases/latest), and unpack it.
@@ -52,13 +73,13 @@ The tests run with `sh ./mvnw verify` in `backend` and `npx ng test --watch=fals
 | --- | --- |
 | Why does it exist, and what must it do? | [PRD](docs/PRD.md) |
 | How exactly does it behave? | [Spec](docs/SPEC.md) |
-| How is it built? | [Architecture](docs/ARCHITECTURE.md) |
+| How is it built? | [Diagrams](docs/DIAGRAMS.md), then [Architecture](docs/ARCHITECTURE.md) |
 | How is the data kept? | [Database](docs/DATABASE.md) |
-| Why was each choice made, and by whom? | [Decisions](docs/DECISIONS.md). Start with D-006, on double bookings |
+| Why is it built this way? | [Design choices](docs/DESIGN_CHOICES.md), the short version. Every decision, and who made it: [Decisions](docs/DECISIONS.md) |
 | How does it look, and why? | [Design system](docs/DESIGN_SYSTEM.md) |
 | How is it protected, and what is missing? | [Security and compliance](docs/SECURITY_COMPLIANCE.md) |
 | How was it tested? | [Testing](docs/TESTING.md) |
-| What is not done yet? | [Backlog](docs/BACKLOG.md) |
+| What would it take to go live? | [Going live](docs/GOING_LIVE.md). Open work: [Backlog](docs/BACKLOG.md) |
 | What changed in each version? | [Changelog](docs/CHANGELOG.md) |
 | How was AI used and kept in check? | [How AI was used](how-ai-was-used/README.md) |
 
@@ -75,7 +96,7 @@ The tests run with `sh ./mvnw verify` in `backend` and `npx ng test --watch=fals
 
 ## How ready is it?
 
-It does what the brief asks, and it is tested. It is not ready for real plates or real money: it has only run on one computer, with made-up data. Login can be switched off by design, so never connect it to real data or another system. What is missing is in the [backlog](docs/BACKLOG.md).
+It does what the brief asks, and it is tested. It is not ready for real plates or real money: it has only run on one computer, with made-up data. Login can be switched off by design, so never connect it to real data or another system. What it needs, and in which order, is in [Going live](docs/GOING_LIVE.md).
 
 ## More screens
 

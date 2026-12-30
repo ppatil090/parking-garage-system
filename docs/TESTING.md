@@ -107,9 +107,9 @@ The runs before and after used similar data, not the same data. After every figh
 
 | Code | Documents |
 | --- | --- |
-| `db/migration` | DATABASE |
-| `payment` | SPEC (rules, J8), ARCHITECTURE, SECURITY_COMPLIANCE |
-| `security`, `audit` | SECURITY_COMPLIANCE, SPEC (roles), ARCHITECTURE |
+| `db/migration` | DATABASE, DIAGRAMS |
+| `payment` | SPEC (rules, J8), ARCHITECTURE, DIAGRAMS, SECURITY_COMPLIANCE |
+| `security`, `audit` | SECURITY_COMPLIANCE, SPEC (roles), ARCHITECTURE, DIAGRAMS |
 | Controllers and `*Dtos.java` | SPEC (API table), ARCHITECTURE |
 | A feature added, removed or given another priority | PRD, SPEC |
 | Services | SPEC (business rules) |

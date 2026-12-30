@@ -2,6 +2,8 @@
 
 Status: current. Last checked in full against `V1__create_garage.sql`, `V2__add_login_and_audit.sql`, `V3__remove_manager_role.sql` and `V4__add_payments.sql`: 29 December 2026.
 
+The tables as a picture: [DIAGRAMS.md](DIAGRAMS.md#8-the-database).
+
 | Table | Holds | Rules |
 | --- | --- | --- |
 | `floor` | `id`, `name` | Name is unique |
